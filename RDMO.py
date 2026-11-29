@@ -1,4 +1,5 @@
 from __future__ import annotations
+import os
 from time import time
 import config
 from typing import List
@@ -1454,7 +1455,8 @@ class Hero:
         #self.Stats = self.RivalsDataStats
         return time
 
-
+from fingerprint import Fingerprint
+FP = Fingerprint()
 class Player:
     team_counts = Counter()
     def __init__(self, data, bGG=False):
@@ -1488,11 +1490,13 @@ class Player:
         self.bRivalsTopHeroes = False
         self.bRivalsProficiency = False
         self.bDiscoveredIdentity = False
+        self.bDiscoveredIdentity_Db = False
         #self.bPrivate = "**" in self.Name
         self.bProfile = False
         self.bMatchHistory = False
         self.bHeroes = False
-
+        self.Fingerprint = None
+        self.bFingerprintName = None
         self.Heroes: dict[str, Hero] = {}
         self.Roles: dict[str, Role] = {}
         self.bPrivate =  False
@@ -1507,6 +1511,64 @@ class Player:
         rank_lv = data.get("rank", {}).get("level", None)
 
         self.RivalsDataRankedInfo = RANK_DATA.get(rank_lv, (None, None, None, None)) if rank_lv is not None else (None, None, None, None)
+        fingerprint = {
+            "name": None if "**" in (data.get("name") or "") else data.get("name"),
+            "icon": data.get("icon"),
+            "proficiency": data["proficiency"]
+        } if data.get("proficiency") else None
+
+        if fingerprint:
+            self.Fingerprint = Fingerprint()
+            self.Fingerprint.create_fingerprint(fingerprint)
+            if self.Fingerprint.name:
+                self.Fingerprint.save_fingerprint()
+                #print(f"Saved fingerprint for {self.Fingerprint.name}")
+                self.bFingerprintName = True
+            else:
+                self.bFingerprintName = False
+                result = self.Fingerprint.find_match()
+                name = result.get("name") if result else None
+                if name and "**" not in name:
+                    if name == "Unknown":
+                        name = None
+                    else:
+                        best_score = result["score"]
+                        base_score = result["unadjusted_score"]
+                        q = result["quality"]
+                        self.Fingerprint.name = name
+                        self.bFingerprintName = True
+                        #self.Fingerprint.save_fingerprint()
+                        old_name = self.Name if hasattr(self, "Name") else None
+
+                        Name = name
+
+
+                        
+
+
+                        if not self.Uid or self.Uid == "None":
+                            import tracker_trim
+                            uid_data, result = tracker_trim.getRivalsDataUID(tracker_trim.safe_ign(Name))
+                            if result:
+                                if uid_data:
+                                    Uid = uid_data.get('uid', None)
+                                    icon = uid_data.get('icon', None)
+                                    self.Uid = str(Uid) if Uid else "Unknown"
+                                    self.Icon = str(icon) if icon else "Unknown"
+                                    self.Name = Name
+                                    print(
+                                        f" ~ \033[92m - Player identified via fingerprint database: "
+                                        f" {old_name} -> {self.Name} "
+                                        f" Uid -> {self.Uid} | "
+                                        f" Base Score: {base_score}% | Adjusted Score: ({best_score}%)\033[0m"
+                                    )
+                                    self.bDiscoveredIdentity_Db = True
+                                    self.StarName = old_name
+
+                            
+
+
+
 
         if losses is not None and wins is not None:
             total_matches = wins + losses
@@ -1618,15 +1680,28 @@ class Player:
             
             self.RivalsDataOverview.add_Heroes(self.Heroes)
             self.bProfile = True
-    def add_proficiency_late(self, data):
+    def add_proficiency_late(self, data, return_fp=False):
         flag = False
-        prof_data = next(iter(data.values()), {}).get("hero_proficiency_infos", {})
+
+        fingerprint_data = {
+            "name": self.Name,
+            "proficiency": []
+        } if return_fp else None
+
+        prof_data = next(iter(data.values()), {}).get(
+            "hero_proficiency_infos", {}
+        )
+
         for hero_id, proficiency in prof_data.items():
             hero_data = {
                 "hero_id": int(hero_id),
                 "level": int(proficiency.get("proficiency_level", 0)),
                 "points": int(proficiency.get("proficiency_points", 0))
             }
+
+            # Append hero data to fingerprint dictionary
+            if fingerprint_data is not None:
+                fingerprint_data["proficiency"].append(hero_data) 
 
             name, role = hero_id_to_info(str(hero_id))
 
@@ -1639,6 +1714,8 @@ class Player:
 
             hero.bRivalsData = True
             flag = True
+
+        return fingerprint_data if flag else None
 
     def getRolesData(self, data):
         roles = []
@@ -2039,10 +2116,12 @@ class Match:
         self.Teammates = defaultdict(list)
         self.UserTeam = None
         self.EnemyTeam = None
+        self.bDebug = False
 
         if enemy_team is not None:
             self.EnemyTeam = enemy_team
             self.UserTeam = 1 if self.EnemyTeam == 2 else 2
+            self.bDebug = True
 
         self.players: list[Player] = []
 
@@ -2067,10 +2146,105 @@ class Match:
         ]
 
         #print("Done")
+    
+    def refresh_live_match(self, path=None):
+        if path:
+            self.path = path
+                    
+            self.path_2 = self.path.removesuffix(".json") + "_2.json"
+        if self.bDebug:
+            
+            live_match_data = helpers.load_json(self.path_2)
+
+        else:
+
+
+            import tracker_trim
+
+            live_match_data, mid = tracker_trim.getLive()
+
+        if not live_match_data:
+            return
+        helpers.save_json(self.path_2, live_match_data) if not self.bDebug and self.path_2 else None
+
+        # Filter to user's team
+        live_match_data["players"] = {
+            k: v for k, v in live_match_data["players"].items()
+            if v.get("side") != self.UserTeam
+        }
+
+        # Create new fingerprints
+        new_fingerprints = []
+
+        for data in live_match_data["players"].values():
+            if not data.get("proficiency"):
+                continue
+
+            fp = Fingerprint()
+            fp.create_fingerprint(data)
+
+            if fp.name:
+                
+                new_fingerprints.append(fp)
+
+        # Compare against existing Player objects
+        for player in self.players:
+
+            if player.bFingerprintName or player.Fingerprint is None:
+                continue
+
+            best_match = None
+            best_score = 0
+
+            for new_fp in new_fingerprints:
+
+                result = new_fp.compare_fingerprints(
+                    player.Fingerprint,
+                    threshold=95.0
+                )
+
+                if result["match"] and result["score"] > best_score:
+                    best_match = new_fp
+                    best_score = result["score"]
+
+            if best_match is not None:
+                old_name = player.Name
+
+                player.Name = best_match.name
+                player.Fingerprint = best_match
+                player.bFingerprintName = True
+                player.Fingerprint.save_fingerprint()
+
+                print(
+                    f" ~ \033[92mPrivate player matched. Saving fingerprint: "
+                    f"{old_name} -> {player.Name} "
+                    f"({best_score}%)\033[0m"
+                )
+
+                # Prevent matching the same refreshed player twice
+                new_fingerprints.remove(best_match)
+
+        
+                
+
+    def refresh_live_matchOld(self):
+        def filter_team(self, data):
+            data["players"] = {
+                k: v for k, v in data["players"].items()
+                if v.get("side") == self.UserTeam
+            }
+            return data
+
+        
+        if not self.bDebug:
+            return
+        import tracker_trim
+        live_match_data, mid = tracker_trim.getLive()
+        live_match_data = filter_team(self, live_match_data)
 
     def check_for_teammates(self):
         from collections import defaultdict
-
+        return_fp = False
         
         print("Checking for teammates...")
         for player in self.players:
@@ -2104,7 +2278,7 @@ class Match:
                                     t_name = teammate.get("name", None)
                                     t_uid = teammate.get("teammate_uid", None)
                                     if t_name is not None and t_uid is not None:
-                                        found_player = private_players.pop(t_icon)
+                                        found_player: Player = private_players.pop(t_icon)
                                         print(f"🕵️ Discovered identity! '{found_player.Name}' -> '{t_name}' via teammate '{pub.Name}'")
                                         found_player.StarName = found_player.Name
                                         found_player.Name = t_name
@@ -2113,10 +2287,25 @@ class Match:
                                         found_player.bPrivate = False
                                         
                                         found_player.bDiscoveredIdentity = True
+                                        return_fp = True if not found_player.Fingerprint else False
+                                            
                                         proficiency = tracker_trim.getRivalsDataProficiency(found_player.Uid)
                                         if proficiency is None:
                                             continue
-                                        found_player.add_proficiency_late(proficiency)
+                                        prof_fingerprint = found_player.add_proficiency_late(proficiency, return_fp)
+                                        if found_player.Fingerprint and not found_player.bFingerprintName:
+                                            found_player.Fingerprint.add_name(found_player.Name)
+                                            found_player.bFingerprintName = True
+                                            found_player.Fingerprint.save_fingerprint()
+
+                                        elif not found_player.Fingerprint and prof_fingerprint:
+                                            found_player.Fingerprint = Fingerprint()
+                                            fp = found_player.Fingerprint
+                                            fp.create_fingerprint(prof_fingerprint)
+                                            found_player.bFingerprintName = True
+                                            found_player.Fingerprint.save_fingerprint()
+
+                                        
 
                                         if not private_players:
                                             break

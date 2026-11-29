@@ -73,7 +73,7 @@ def create_desktop_launcher():
         bat_path = os.path.join(desktop, "MarvelBans Launcher.bat")
         if os.path.exists(bat_path):
             return False
-        # Use current Python executable so it works with venv/python install in use
+        # Use current Python executable so it works with venv/python install in use 
         python_exe = sys.executable
 
         bat_contents = f'''@echo off

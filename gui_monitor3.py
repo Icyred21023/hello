@@ -2168,9 +2168,11 @@ class PlayerFrame:
     # ---------------------------
     def _build_name_bar(self):
         name_fg = "#FFFFFF"
-        if self.player.bDiscoveredIdentity:
-            self.superframe.createSuperFrameImage(img_key="discovered", x=self.x + 171, y=self.y + 82, anc="ne")
-            self.superframe.createSuperFrameText(text=self.player.StarName, x=self.x + 165, y=self.y + 110, anchor="w", font=fonttk("Refrigerator Deluxe", 22, "bold", italic=False), fill="#77c4ff")
+        if self.player.bDiscoveredIdentity or self.player.bDiscoveredIdentity_Db:
+            img_name = "discovered" if self.player.bDiscoveredIdentity else "discovered_db"
+            f = "#60FF72" if self.player.bDiscoveredIdentity_Db else "#77c4ff"
+            self.superframe.createSuperFrameImage(img_key=img_name, x=self.x + 171, y=self.y + 82, anc="ne")
+            self.superframe.createSuperFrameText(text=self.player.StarName, x=self.x + 165, y=self.y + 110, anchor="w", font=fonttk("Refrigerator Deluxe", 22, "bold", italic=False), fill=f)
             #name_fg = "#5effe3"
         icon_string = "item_nameplate_" +self.player.Icon
         result = self.superframe.createSuperFrameImage(img_key=icon_string, x=self.x + 69, y=self.y + 71, anc="c")
@@ -2219,7 +2221,10 @@ class PlayerFrame:
         
         team = self.teams.get(self.player.TeamId, None)
         if team:
-            self.superframe.createSuperFrameImage(img_key=team + "_", x=self.x + 116 if not self.player.bDiscoveredIdentity else self.x + 14, y=self.y + 96, size=(28,28),anc="nw")
+            if not self.player.bDiscoveredIdentity and not self.player.bDiscoveredIdentity_Db:
+                self.superframe.createSuperFrameImage(img_key=team + "_", x=self.x + 116, y=self.y + 96, size=(28,28),anc="nw")
+            else:
+                self.superframe.createSuperFrameImage(img_key=team + "_", x=self.x + 14, y=self.y + 96, size=(28,28),anc="nw")
 
     def _build_heroes_new(self):
         if self.player.bPrivate:
@@ -3045,6 +3050,9 @@ def create_player_frame(parent, player):
 
 class App:
     def __init__(self, base_dpi_scale):
+        self.match = None
+        self.match_id = None
+        self.refreshing_match = False
         self.base_dpi_scale = base_dpi_scale
         self._after_ids = set()
         # ---- ONE root for the life of the app ----
@@ -4205,8 +4213,22 @@ class App:
             font=fonttk(carbon, 10, 'normal'), cursor="hand2"
         )
         self.lock_btn.pack(side="right", padx=10)
+        global bLiveDebug
+        bLiveDebug = config.debug_mode
 
         
+        self.refresh_btn = tk.Button(
+            title_bar,
+            command=self.refresh_live_match,
+            text="Refresh Match",
+            relief="flat",
+            fg="white",
+            bg="#141420",
+            font=fonttk(carbon, 10, 'normal'),
+            cursor="hand2"
+        )
+
+        self.refresh_btn.pack(side="right", padx=10)
 
         self.indicator_label = tk.Label(
             title_bar, text="", fg="white", bg="#141420", font=fonttk("Arial", 12)
@@ -4878,9 +4900,36 @@ class App:
 
         return
 
+    def fetch_live_match(self):
+        import tracker_trim
+        from RDMO import Match, MatchGG
 
+        live_match_data, mid = tracker_trim.getLive()
+
+        if live_match_data:
+            print("Using RivalsData Live Match API... ✅")
+            match = Match(live_match_data)
+
+        else:
+            print("Using Tracker.gg Live Match API...")
+            live_match_data = tracker_trim.getLiveGG()
+
+            if not live_match_data:
+                return None, None, None
+
+            match = MatchGG(live_match_data)
+
+        match.check_for_teammates()
+        tracker_trim.getRivalsDataFull(match)
+
+        return match, live_match_data, mid
+
+    def refresh_live_match(self):
+        if hasattr(self, "match"):
+            self.match.refresh_live_match(self.path)
     def on_f8_pressed(self, tvar_value):
         MATCH_PLAYERS = []
+        self.path = None
         mid = None
         live_match_data = None
         global bLiveDebug
@@ -4889,39 +4938,7 @@ class App:
         search_by_name = True if tvar_value and tvar_value != 'Name(s): "EyeingFlux, BicZilla"' else False
         initialize_hide_pass(None, None, None,None)
         
-        #if search_by_name:
-            #names = [name.strip() for name in tvar_value.split(",") if name.strip()]
-            #if names[0] == "STATSDB":
-                #print(">> STATSDB command detected. Fetching all player names from the database...")
-                #from tracker_lookup import fetchNamesForDB
-                #np=helpers.create_path("_1Names.txt", 'debug')
-
-                #names = helpers.load_list(np)
-                #fetchNamesForDB(names)
-                #time.sleep(100000)
-                #print(f">> Fetched {len(names)} names from the database and saved.")
-                #return
-
-            #print(f">> Searching for names: {names}")
-        #elif MANUAL_DEBUG == 69:
-                #names = ['BicZilla','EyeingFlux','BicZilla.']
-                #from tracker_lookup import open_multiple_tracker_profiles
-                #tracker_data = open_multiple_tracker_profiles(names)
-                #save_json("_DEBUGTrackerGGJSON.json", tracker_data)
-        # elif config.debug_mode:
-            
-        #     trackerdata = helpers.create_path("_2TrackerGGJSON.json", 'debug')
-        #     tracker_data = helpers.load_json(trackerdata)
-        #     names = list(tracker_data.keys())
-        #     print(">> Loaded names from debug JSON.")
-        #     if not config.randomize_ban:
-        #         if not config.mobile_mode:
-        #             np=helpers.create_path("_1Names.txt", 'debug')
-        #             names = helpers.load_list(np)
-        #             #names = CAPTURE(flag_debug=True)
-        #             #if names:
-        #                 #save_list_file(names,"_1Names.txt")
-        #else:
+        
             
         if bUseRivalsDataNames:
             if bLiveDebug:
@@ -4929,6 +4946,7 @@ class App:
                 print("\n⚠️ Debug Mode Started:")
                 from tkinter import filedialog
                 p = filedialog.askopenfilename(title="Select a Live Match JSON file", initialdir=config.FullDebug_dir, filetypes=[("JSON files", "*.json")])
+                self.path = p
                 try:
                     li = helpers.load_json(path=p)
                 except Exception as e:
@@ -4947,13 +4965,15 @@ class App:
                 else:
                     from RDMO import Match
                     team = random.randint(1, 2)
-                MatchObject = Match(li, enemy_team=team)
-                MatchObject.check_for_teammates()
-                tracker_trim.getRivalsDataFull(MatchObject)
+
+                print(f"Selected team: {team}")
+                self.match = Match(li, enemy_team=team)
+                self.match.check_for_teammates()
+                tracker_trim.getRivalsDataFull(self.match)
                 #tracker_trim.getTrackerGG(MatchObject, bLiveDebug, bFetchGGDebug=True)
                 MATCH_PLAYERS = []
                 names = None
-                for p in MatchObject.players:
+                for p in self.match.players:
                     if "*" in p.Name:
                         #print(f"Skipping {p.Name}: Private Account")
                         if p.bRivalsData:
@@ -4968,35 +4988,35 @@ class App:
                 #open_multiple_tracker_profiles(MatchObject)
                 
             
-            elif bTrackerDebug:
-                import tracker_trim
-                from tracker_trim_debug_helper import make_debug_live_match
-                live_match_data = make_debug_live_match(bTrackerNames)
-                from RDMO import Match
+            # elif bTrackerDebug:
+            #     import tracker_trim
+            #     from tracker_trim_debug_helper import make_debug_live_match
+            #     live_match_data = make_debug_live_match(bTrackerNames)
+            #     from RDMO import Match
                 
-                matches = Match(live_match_data)
-                tracker_trim.getRivalsDataFull(matches)
-                #tracker_trim.getTrackerGG(matches)
-                MATCH_PLAYERS = []
-                names = None
-                for p in matches.players:
-                    if "*" in p.Name:
-                        #print(f"Skipping {p.Name}: Private Account")
-                        if p.bRivalsData:
-                            if p.bRivalsProficiency or p.bRivalsHeroes or p.bRivalsTopHeroes:
-                                pass
-                            else:
-                                continue
-                        else:
-                            continue
-                    MATCH_PLAYERS.append(p)
+            #     self.match = Match(live_match_data)
+            #     tracker_trim.getRivalsDataFull(self.match)
+            #     #tracker_trim.getTrackerGG(self.match)
+            #     MATCH_PLAYERS = []
+            #     names = None
+            #     for p in self.match.players:
+            #         if "*" in p.Name:
+            #             #print(f"Skipping {p.Name}: Private Account")
+            #             if p.bRivalsData:
+            #                 if p.bRivalsProficiency or p.bRivalsHeroes or p.bRivalsTopHeroes:
+            #                     pass
+            #                 else:
+            #                     continue
+            #             else:
+            #                 continue
+            #         MATCH_PLAYERS.append(p)
                 
 
             else:
                 
                 import tracker_trim
                 if not True:
-                    MATCH_PLAYERS = tracker_trim.main()
+                    self.match = tracker_trim.main()
                     tracker_data = None
                     names = None
                 else:
@@ -5013,13 +5033,13 @@ class App:
                     else:
                         from RDMO import Match
                         print("Using RivalsData Live Match API... ✅ ")
-                    match = Match(live_match_data)
-                    match.check_for_teammates()
-                    tracker_trim.getRivalsDataFull(match)
+                    self.match = Match(live_match_data)
+                    self.match.check_for_teammates()
+                    tracker_trim.getRivalsDataFull(self.match)
                     #tracker_trim.getTrackerGG(match)
                     MATCH_PLAYERS = []
                     names = None
-                    for p in match.players:
+                    for p in self.match.players:
                         if "*" in p.Name:
                             #print(f"Skipping {p.Name}: Private Account")
                             if p.bRivalsData:
@@ -5061,6 +5081,7 @@ class App:
                 while True:
                     mid = random.randint(10000000001, 199999999999)
                     path = os.path.join(config.FullDebug_dir, f"_liveMatch_{mid}.json")
+                    self.path = path
                     if os.path.exists(path):
                         continue
                     break

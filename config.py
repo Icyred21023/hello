@@ -100,7 +100,7 @@ if not os.path.exists(local_marvel_tracker_path):
     os.makedirs(os.path.join(local_marvel_tracker_path, "config"))
 api_key_path = os.path.join(local_marvel_tracker_path, "config", "api_key.txt")
 stats_config_path = os.path.join(local_marvel_tracker_path, "config", "ui_config.json")
-
+FINGERPRINT_PATH = os.path.join(local_marvel_tracker_path,  "FP_DATABASE.db")
 
 
 ap = helpers.create_path("user_account.json", "debug")
