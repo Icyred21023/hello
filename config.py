@@ -247,7 +247,13 @@ ui_stats_list = load_ui_stats_config()
 #     ui_stats_config = helpers.load_json(stats_config_path)
 #     ui_stats_list = load_ui_stats_config()
     #ui_stats_list = [ui_stats_config["stat1"], ui_stats_config["stat2"], ui_stats_config["statA"], ui_stats_config["statB"], ui_stats_config["statC"], ui_stats_config["statD"]]
+party_db_path = os.path.join(local_marvel_tracker_path, "party_cache.json")
+if not os.path.exists(party_db_path):
+    DbParties = {}
+elif os.path.exists(party_db_path):
+    DbParties = helpers.load_json(party_db_path)
 
+    
 
     
 sqlite_db_dir = os.path.join(local_marvel_tracker_path, "players_db_New")

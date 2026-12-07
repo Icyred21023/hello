@@ -7,6 +7,7 @@ class Fingerprint:
     db = fingerprint_db
 
     def __init__(self, player=None):
+        self.bCreated = False
         self.id = None
         self.name = None
         self.proficiency = {}
@@ -42,6 +43,7 @@ class Fingerprint:
                 raise ValueError(f'Duplicate hero {hero_id}')
             result[hero_id] = {'level': level, 'points': points}
         self.proficiency = result
+        self.bCreated = True
         self.quality = self.get_quality_score()
         self.id = None
         name = player.get("name")

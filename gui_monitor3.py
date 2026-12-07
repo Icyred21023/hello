@@ -4988,29 +4988,7 @@ class App:
                 #open_multiple_tracker_profiles(MatchObject)
                 
             
-            # elif bTrackerDebug:
-            #     import tracker_trim
-            #     from tracker_trim_debug_helper import make_debug_live_match
-            #     live_match_data = make_debug_live_match(bTrackerNames)
-            #     from RDMO import Match
-                
-            #     self.match = Match(live_match_data)
-            #     tracker_trim.getRivalsDataFull(self.match)
-            #     #tracker_trim.getTrackerGG(self.match)
-            #     MATCH_PLAYERS = []
-            #     names = None
-            #     for p in self.match.players:
-            #         if "*" in p.Name:
-            #             #print(f"Skipping {p.Name}: Private Account")
-            #             if p.bRivalsData:
-            #                 if p.bRivalsProficiency or p.bRivalsHeroes or p.bRivalsTopHeroes:
-            #                     pass
-            #                 else:
-            #                     continue
-            #             else:
-            #                 continue
-            #         MATCH_PLAYERS.append(p)
-                
+
 
             else:
                 
@@ -5021,10 +4999,24 @@ class App:
                     names = None
                 else:
                     print("\n📶 Fetching names via Live Match API for:\n")
+                    while True:
+                        import random
+                        mid = random.randint(10000000001, 199999999999)
+                        path = os.path.join(config.FullDebug_dir, f"_liveMatch_{mid}.json")
+                        self.path = path
+                        if os.path.exists(path):
+                            continue
+                        break
+
+                    #self.path =r"C:\Users\Diddy\Desktop\MarvelBans\debug\_FullDebug\_liveMatch_118452986780.json"
+
                     t = type(config.USER_UID).__name__
                     sym = "✅" if t == 'int' else "❌"
                     print(f"🦸 {config.USER_NAME} ({type(config.USER_NAME).__name__})")
                     print(f"🆔 {config.USER_UID} ({type(config.USER_UID).__name__} {sym})")
+
+                    #live_match_data = helpers.load_json(path=r"C:\Users\Diddy\Desktop\MarvelBans\debug\_FullDebug\_liveMatch_118452986780.json")
+
                     live_match_data, mid = tracker_trim.getLive()
                     if not live_match_data:
                         from RDMO import MatchGG as Match
@@ -5033,7 +5025,7 @@ class App:
                     else:
                         from RDMO import Match
                         print("Using RivalsData Live Match API... ✅ ")
-                    self.match = Match(live_match_data)
+                    self.match = Match(live_match_data, path=self.path)
                     self.match.check_for_teammates()
                     tracker_trim.getRivalsDataFull(self.match)
                     #tracker_trim.getTrackerGG(match)
@@ -5078,14 +5070,8 @@ class App:
             self.show_match_page(MATCH_PLAYERS)
             if live_match_data:
                 #mid = mid.split(":")[0]  # Remove any extra info after the match ID
-                while True:
-                    mid = random.randint(10000000001, 199999999999)
-                    path = os.path.join(config.FullDebug_dir, f"_liveMatch_{mid}.json")
-                    self.path = path
-                    if os.path.exists(path):
-                        continue
-                    break
-                helpers.save_json(path=path, data=live_match_data)
+                
+                helpers.save_json(path=self.path, data=live_match_data)
                 mid = None
                 live_match_data = None
 

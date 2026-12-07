@@ -1,11 +1,15 @@
 from __future__ import annotations
+import json
 import os
+import threading
 from time import time
 import config
 from typing import List
+import time
 import re
 from collections import Counter, defaultdict
 from statistics import mean
+
 SEASON = 9
 UID = config.USER_UID if not config.mobile_mode else "1324925930"
 
@@ -1505,10 +1509,18 @@ class Player:
         self.full_overview = None
         self.matches: List[MatchHistory] = []
         self.RivalsDataOverview: RivalsData_Overview = RivalsData_Overview()
-        losses = data.get("losses", None)
-        wins = data.get("wins", None)
+        self.Losses = data.get("losses", None)
+        self.Wins = data.get("wins", None)
 
         rank_lv = data.get("rank", {}).get("level", None)
+        self.Rank = rank_lv
+        match = CachedTeams.find_player(self)
+        if match:
+            self.bCached = True
+            print(f"Player {self.Name} is cached.")
+        else:
+            self.bCached = False
+        
 
         self.RivalsDataRankedInfo = RANK_DATA.get(rank_lv, (None, None, None, None)) if rank_lv is not None else (None, None, None, None)
         fingerprint = {
@@ -1570,9 +1582,9 @@ class Player:
 
 
 
-        if losses is not None and wins is not None:
-            total_matches = wins + losses
-            self.OVWinRate = f"{int(wins / total_matches * 100)}%" if total_matches > 0 else "0%"
+        if self.Losses is not None and self.Wins is not None:
+            total_matches = self.Wins + self.Losses
+            self.OVWinRate = f"{int(self.Wins / total_matches * 100)}%" if total_matches > 0 else "0%"
             self.OVMatches = total_matches
             self.bRivalsData = True
             self.bRivalsOV = True
@@ -2106,9 +2118,70 @@ class MatchGG:
                             if not private_players:
                                 break
 
+class Lobby2:
+    def __init__(self, time, player_dict, party_id=None):
+        self.time = time
+        self.players: list[dict] = [player_dict]
+        self.party_id = party_id
+
+    def add_player(self, player_dict: dict):
+        self.players.append(player_dict)
+
+        # Implement the logic to refresh the live match here
+
+class Lobby3:
+    def __init__(
+        self,
+        time,
+        player_dict: dict | list[dict],
+        party_id=None
+    ):
+        self.time = time
+        self.party_id = party_id
+
+        if isinstance(player_dict, list):
+            self.players: list[dict] = player_dict.copy()
+        else:
+            self.players: list[dict] = [player_dict]
+
+    def add_player(self, player_dict: dict):
+        self.players.append(player_dict)
+
+class Lobby:
+    def __init__(
+        self,
+        time,
+        player: Player | dict | list[Player | dict],
+        party_id=None
+    ):
+        self.time = time
+        self.party_id = party_id
+
+        self.players: list[Player | dict] = (
+            player.copy() if isinstance(player, list) else [player]
+        )
+
+    def add_player(self, player: Player | dict):
+        self.players.append(player)
+
+    def to_dict(self):
+        return {
+            "time": self.time,
+            "players": [
+                {
+                    "name": p.Name,
+                    "uid": p.Uid,
+                    "icon": p.Icon,
+                    "wins": p.Wins,
+                    "rank": p.Rank
+                } if isinstance(p, Player) else p
+                for p in self.players
+            ]
+        }
+
 
 class Match:
-    def __init__(self, data, enemy_team=None):
+    def __init__(self, data, enemy_team=None, path = None):
         if not data:
             raise ValueError("Match data is empty or None.")
             return None
@@ -2117,15 +2190,31 @@ class Match:
         self.UserTeam = None
         self.EnemyTeam = None
         self.bDebug = False
-
+        self.bCached = True if not enemy_team else False
+        self.path_2 = None
+        self.path = path if path is not None else None
+        
         if enemy_team is not None:
             self.EnemyTeam = enemy_team
             self.UserTeam = 1 if self.EnemyTeam == 2 else 2
             self.bDebug = True
 
         self.players: list[Player] = []
+        self.players_teammates: list[Player] = []
+
 
         players_data = data.get("players", {}).values()
+        self.start_time = data.get("start_time")
+        self.refresh_time = self.start_time + 150
+        self.elapsed_time = self.get_elapsed_time()
+
+        if enemy_team is None:
+            if self.elapsed_time < 150:
+                print(f"Scheduling live match refresh in 150 seconds for match starting at {self.start_time}")
+
+                self.schedule_callback(150, lambda: self.refresh_live_match(note="Scheduled refresh"))
+            elif self.elapsed_time >= 150:
+                print(f"Match has already been running for {self.elapsed_time} seconds, no need to schedule a refresh.")
 
         # Convert once because we'll need to traverse twice
         players_data = list(players_data)
@@ -2145,13 +2234,78 @@ class Match:
             if data.get("side") == self.EnemyTeam
         ]
 
+        self.players_teammates = [
+                    Player(data)
+                    for data in players_data
+                    if data.get("side") == self.UserTeam
+                ]
+        
+        self.Parties: dict[str, Lobby] = {}
+        if self.bCached:
+            for player in self.players + self.players_teammates:
+                party = player.TeamId
+
+                if party is None:
+                    continue
+
+                if party not in self.Parties:
+                    self.Parties[party] = Lobby(
+                        self.start_time,
+                        player,
+                        party
+                    )
+                else:
+                    self.Parties[party].add_player(player)
+
+        
+
+        # self.Parties: dict[str, Lobby] = {}
+        # def build_lobby_player_dict(player: Player):
+        #     return {"name": player.Name, "uid": player.Uid, "icon": player.Icon, "wins": player.Wins, "rank": player.Rank}
+        # for player in self.players + self.players_teammates:
+        #     party = player.TeamId
+        #     if party is None:
+        #         continue
+        #     if party not in self.Parties:
+        #         player_lobby_data = build_lobby_player_dict(player)
+        #         self.Parties[party] = Lobby(self.start_time, player_lobby_data, party)
+                
+
+        #     else:
+        #         lobby = self.Parties[party]
+        #         player_lobby_data = build_lobby_player_dict(player)
+        #         lobby.add_player(player_lobby_data)
+
+
+            
+
         #print("Done")
+    def get_elapsed_time(self):
+        return int(time.time() - self.start_time)
+    def schedule_callback(self, seconds, callback):
+        elapsed = time.time() - self.start_time
+        remaining = max(0, seconds - elapsed)
+
+        timer = threading.Timer(remaining, callback)
+        timer.daemon = True
+        timer.start()
+
+        return timer
+
+    def database_parties(self):
+        lobby: Lobby
+        for lobby in self.Parties.values():
+
+            for player in lobby.players:
+                print(player.Name)
     
-    def refresh_live_match(self, path=None):
-        if path:
-            self.path = path
-                    
+    def refresh_live_match(self, path=None, note=None):
+        #self.bDebug = True
+        
+
+        if self.path:
             self.path_2 = self.path.removesuffix(".json") + "_2.json"
+        
         if self.bDebug:
             
             live_match_data = helpers.load_json(self.path_2)
@@ -2159,24 +2313,87 @@ class Match:
         else:
 
 
+            
             import tracker_trim
-
             live_match_data, mid = tracker_trim.getLive()
-
+        if note:
+            print("AUTO REFRESH")
         if not live_match_data:
             return
-        helpers.save_json(self.path_2, live_match_data) if not self.bDebug and self.path_2 else None
+        if self.path and self.path_2:
+            helpers.save_json(self.path_2, live_match_data) if not self.bDebug and self.path_2 else None
 
         # Filter to user's team
-        live_match_data["players"] = {
+        enemy_players = {
             k: v for k, v in live_match_data["players"].items()
             if v.get("side") != self.UserTeam
         }
 
-        # Create new fingerprints
-        new_fingerprints = []
+        teammate_players = {
+                    k: v for k, v in live_match_data["players"].items()
+                    if v.get("side") == self.UserTeam
+                }
 
-        for data in live_match_data["players"].values():
+        # Create new fingerprints
+        self.find_full_matches(self.players, enemy_players)
+        self.find_full_matches(self.players_teammates, teammate_players)
+        
+        CachedTeams.add_lobbies(self.Parties)
+        CachedTeams.save()
+
+        # new_fingerprints = []
+
+        # for data in live_match_data["players"].values():
+        #     if not data.get("proficiency"):
+        #         continue
+
+        #     fp = Fingerprint()
+        #     fp.create_fingerprint(data)
+
+        #     if fp.name:
+                
+        #         new_fingerprints.append(fp)
+
+        # # Compare against existing Player objects
+        # for player in self.players:
+
+        #     if player.bFingerprintName or player.Fingerprint is None:
+        #         continue
+
+        #     best_match = None
+        #     best_score = 0
+
+        #     for new_fp in new_fingerprints:
+
+        #         result = new_fp.compare_fingerprints(
+        #             player.Fingerprint,
+        #             threshold=95.0
+        #         )
+
+        #         if result["match"] and result["score"] > best_score:
+        #             best_match = new_fp
+        #             best_score = result["score"]
+
+        #     if best_match is not None:
+        #         old_name = player.Name
+
+        #         player.Name = best_match.name
+        #         player.Fingerprint = best_match
+        #         player.bFingerprintName = True
+        #         player.Fingerprint.save_fingerprint()
+
+        #         print(
+        #             f" ~ \033[92mPrivate player matched. Saving fingerprint: "
+        #             f"{old_name} -> {player.Name} "
+        #             f"({best_score}%)\033[0m"
+        #         )
+
+        #         # Prevent matching the same refreshed player twice
+        #         new_fingerprints.remove(best_match)
+
+    def find_full_matches(self, players, live_match_data):
+        new_fingerprints = []
+        for data in live_match_data.values():
             if not data.get("proficiency"):
                 continue
 
@@ -2188,7 +2405,7 @@ class Match:
                 new_fingerprints.append(fp)
 
         # Compare against existing Player objects
-        for player in self.players:
+        for player in players:
 
             if player.bFingerprintName or player.Fingerprint is None:
                 continue
@@ -2211,6 +2428,10 @@ class Match:
                 old_name = player.Name
 
                 player.Name = best_match.name
+                import tracker_trim
+                uid_data, result = tracker_trim.getRivalsDataUID(tracker_trim.safe_ign(player.Name))
+                if result:
+                    player.Uid = uid_data.get("uid", None)
                 player.Fingerprint = best_match
                 player.bFingerprintName = True
                 player.Fingerprint.save_fingerprint()
@@ -2226,7 +2447,7 @@ class Match:
 
         
                 
-
+    
     def refresh_live_matchOld(self):
         def filter_team(self, data):
             data["players"] = {
@@ -2312,12 +2533,71 @@ class Match:
                             if not private_players:
                                 break
                     
+def get_minutes_old(timestamp):
+    return (time.time() - timestamp) / 60
+class CachedParties:
+    def __init__(self, data):
+        self.Data: dict[str, dict] = {}
+
+        for party_id, party_data in (data or {}).items():
+            timestamp = party_data.get("time", 0)
+
+            if get_minutes_old(timestamp) > 180:
+                continue
+
+            if not party_data.get("players"):
+                continue
+
+            self.Data[str(party_id)] = party_data
+
+    def find_player(self, player: Player):
+        party = player.TeamId
+        if party is None:
+            return None
+
+        party_data = self.Data.get(str(party))
+        if party_data is None:
+            return None
+
+        
+
+        players = party_data.get("players", [])
+        for cached in players:
+            test = 0
+            if str(cached.get("uid")) == str(player.Uid):
+                test += 1
+            if str(cached.get("icon")) == str(player.Icon):
+                test += 1
+            if abs(int(cached.get("wins", 0)) - int(player.Wins)) <= 6:
+                test += 1
+
+            if abs(int(cached.get("rank", 0)) - int(player.Rank)) <= 1:
+                test += 1
+            if test >= 2:
+                return cached
+
+        return None
+
+    def add_lobbies(self, lobbies: dict[str, Lobby]):
+        for party_id, lobby in lobbies.items():
+            self.Data[str(party_id)] = lobby.to_dict()
+
+    def save(self):
+        le = len(self.Data)
+        print(f"Saving {le} cached parties to {config.party_db_path}")
+        with open(config.party_db_path, "w", encoding="utf-8") as f:
+            json.dump(self.Data, f, indent=4, ensure_ascii=False)
 
 
 
 
-                                
 
+
+
+
+if config.DbParties:
+    CachedTeams = CachedParties(config.DbParties or {})
+CachedTeams = CachedParties(config.DbParties or {})
         
     
 class LiveMatch:
