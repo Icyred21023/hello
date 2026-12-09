@@ -9,7 +9,7 @@ import tkinter.font as tkFont
 from PIL import Image, ImageGrab,  ImageDraw, ImageChops
 import os
 import random
-from RDMO import RivalsDataMatchHistory as MatchHistory, Role, MatchHero
+from RDMO import Match, RivalsDataMatchHistory as MatchHistory, Role, MatchHero
 import sys
 from fGui_Ui import SuperFrame, HeroImager
 USED_HERO_BGS = []
@@ -4939,7 +4939,7 @@ class App:
         initialize_hide_pass(None, None, None,None)
         
         
-            
+        self.match: Match = None
         if bUseRivalsDataNames:
             if bLiveDebug:
 
@@ -4958,13 +4958,13 @@ class App:
                 if not li:
                     print("Error: The selected JSON file is empty or invalid.")
                     return
-                bGGLive = is_live_match_GG(li)
-                if bGGLive:
-                    from RDMO import MatchGG as Match
-                    team = random.randint(0, 1)
-                else:
-                    from RDMO import Match
-                    team = random.randint(1, 2)
+                # bGGLive = is_live_match_GG(li)
+                # if bGGLive:
+                #     from RDMO import MatchGG as Match
+                #     team = random.randint(0, 1)
+                
+                
+                team = random.randint(1, 2)
 
                 print(f"Selected team: {team}")
                 self.match = Match(li, enemy_team=team)
@@ -5019,12 +5019,10 @@ class App:
 
                     live_match_data, mid = tracker_trim.getLive()
                     if not live_match_data:
-                        from RDMO import MatchGG as Match
-                        print("Using Tracker.gg Live Match API... ⛔ ")
-                        live_match_data = tracker_trim.getLiveGG()
-                    else:
-                        from RDMO import Match
-                        print("Using RivalsData Live Match API... ✅ ")
+                        print("❌ Failed to fetch live match data from RivalsData. Try again")
+                        self.show_launcher_page()
+
+                    self.match: Match = None
                     self.match = Match(live_match_data, path=self.path)
                     self.match.check_for_teammates()
                     tracker_trim.getRivalsDataFull(self.match)

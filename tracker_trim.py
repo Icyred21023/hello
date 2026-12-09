@@ -286,7 +286,7 @@ class Browser:
                 print("⚠️ Turnstile detected, refreshing browser: try to verify.")
                 self.driver.get("https://rivalsdata.com/player/21398881")
                 self.set_captcha_window()
-                time.sleep(6)
+                time.sleep(3)
                 self.set_tiny_window()
                 
                 result = self.driver.execute_async_script(
@@ -632,25 +632,20 @@ def parsePlayer(j: dict = None):
 
 def BROWSER_check_init():
     global BROWSER
-    bGetSite = True
-    if BROWSER is None:
-        BROWSER = Browser()
-    elif BROWSER.driver is None:
+
+    bGetSite = BROWSER is None or BROWSER.driver is None
+
+    if bGetSite:
         BROWSER = Browser()
 
-    else:
-        bGetSite = False
-        print()
-            
-    b = BROWSER
-    return b, bGetSite
+    return BROWSER, bGetSite
 
 def getRivalsDataHeroesData(player: Player, browser: Browser | None = None):
     b, bGetSite = BROWSER_check_init()
     driver = b.driver
     if bGetSite:
-        driver.get(f"https://rivalsdata.com/player/{config.USER_UID}")
-        time.sleep(0.5)
+        driver.get(f"https://rivalsdata.com")
+        time.sleep(0.15)
         if driver.title == "Just a moment...":
             b.set_captcha_window()
             b.wait_for_captcha()
@@ -689,7 +684,7 @@ def getRivalsDataUID(player: str = ""):
     driver = b.driver
     if bGetSite:
         driver.get(f"https://rivalsdata.com")
-        time.sleep(0.5)
+        time.sleep(0.15)
         if driver.title == "Just a moment...":
             b.set_captcha_window()
             b.wait_for_captcha()
@@ -722,9 +717,17 @@ def getRivalsDataUID(player: str = ""):
         print(e)
         return None
 
-def getRivalsDataMatchHistory(player: Player, browser: Browser | None = None):
+def getRivalsDataMatchHistory(player: Player):
     
-    b= browser
+    b, bGetSite = BROWSER_check_init()
+    driver = b.driver
+    if bGetSite:
+        driver.get(f"https://rivalsdata.com")
+        time.sleep(0.15)
+        if driver.title == "Just a moment...":
+            b.set_captcha_window()
+            b.wait_for_captcha()
+            b.set_tiny_window()
     if player.Uid == "Unknown" or player.Uid == "None" or not player.Uid:
         print(f"❌ RivalsData match history fetch failed for player '{player.Name}' (UID: {player.Uid}) - Invalid UID.")
         return None
@@ -851,28 +854,31 @@ def getLive():
     url, pay= build_rivalsdata_url_payload(kind="player")
     
     attempt = 1
-
-    while True:    
+    print(f" \033[1;36m⭳\033[0m Fetching live match for \033[1;33m{config.USER_NAME}\033[0m")
+    for attempt in range(1, 11):
         try:
-            print(f"Attempt {attempt} to fetch live match data for {config.USER_NAME} from RivalsData...")
             url, pay = build_rivalsdata_url_payload(kind="live2")
             data = b.fetch_post(url, pay)
-            if data:
-                print(f"✅ Live match data fetched for {config.USER_NAME} from RivalsData.")
-                break
-            attempt += 1
-        
+
+            if data and "error" not in data:
+                print(f"\r✅ Live match data fetched for {config.USER_NAME} from RivalsData.".ljust(120))
+                return data, None
+
+            msg = f"Attempt {attempt}/10 failed: Invalid response"
+
         except Exception as e:
-            print(f"Attempt {attempt} failed: {e}")
-            time.sleep(3)
-            attempt += 1
+            msg = f"Attempt {attempt}/10 failed: {e}"
+
             if "load" in str(e).lower():
-                print("Loading Trigger")
-            if attempt > 5:
-                print("Max attempts reached. Exiting.")
-                return None, None
-    
-    return data, None
+                msg += " [Loading Trigger]"
+
+        print(f"\r{msg}".ljust(120), end="", flush=True)
+
+        if attempt < 10:
+            time.sleep(3)
+
+    print("\rMax attempts reached. Exiting.".ljust(120))
+    return None, None
 
 def getLiveGG():
     # ----------------------------
@@ -1315,23 +1321,17 @@ def getRivalsDataFull(match: Match | list):
     global BROWSER
         
     
-    if BROWSER is None:
-        BROWSER = Browser()
-    elif BROWSER.driver is None:
-        BROWSER = Browser()
-    else:
-        #BROWSER.kill_all()
-        print()
-    
-    b = BROWSER
+    b, bGetSite = BROWSER_check_init()
     driver = b.driver
-    driver.get(f"https://rivalsdata.com")
-    if driver.title == "Just a moment...":
-        b.set_captcha_window()
-        b.wait_for_captcha()
-        b.set_tiny_window()
+    if bGetSite:
+        driver.get(f"https://rivalsdata.com")
+        time.sleep(0.25)
+        if driver.title == "Just a moment...":
+            b.set_captcha_window()
+            b.wait_for_captcha()
+            b.set_tiny_window()
 
-    time.sleep(2.5)
+    #time.sleep(2.5)
     players = match.players
 
     season_api = handleCurrentSeason()
@@ -1394,22 +1394,15 @@ def getRivalsDataFull(match: Match | list):
         
 
 def getRivalsDataHeroes(match: Match | list):
-    global BROWSER
-    if BROWSER is None:
-        BROWSER = Browser()
-    elif BROWSER.driver is None:
-        BROWSER = Browser()
-    else:
-        #BROWSER.kill_all()
-        print()
-        
-    b = BROWSER
+    b, bGetSite = BROWSER_check_init()
     driver = b.driver
-    driver.get(f"https://rivalsdata.com")
-    if driver.title == "Just a moment...":
-        b.set_captcha_window()
-        b.wait_for_captcha()
-        b.set_tiny_window()
+    if bGetSite:
+        driver.get(f"https://rivalsdata.com")
+        time.sleep(0.15)
+        if driver.title == "Just a moment...":
+            b.set_captcha_window()
+            b.wait_for_captcha()
+            b.set_tiny_window()
 
     players = match.players
     for player in players:
