@@ -10,6 +10,7 @@ import re
 from collections import Counter, defaultdict
 from statistics import mean
 
+
 SEASON = 9
 UID = config.USER_UID if not config.mobile_mode else "1324925930"
 
@@ -1463,11 +1464,12 @@ from fingerprint import Fingerprint
 FP = Fingerprint()
 class Player:
     team_counts = Counter()
-    def __init__(self, data, bGG=False, bRefresh=False, id=None):
+    def __init__(self, data, bGG=False, bRefresh=False, id=None, bSameTeam=False):
         self.SeasonAPI = config.season
         self.season_string_fetched = None
         self.Name = data.get("name", "Unknown")
         self.StarName = False
+        
         self.bRivalsMatchHistoryVisible = False
         self.avg_placement = None
         self.RivalsDataTotalTime = 0
@@ -1497,9 +1499,11 @@ class Player:
         self.bRivalsProficiency = False
         self.bDiscoveredIdentity = False
         self.bDiscoveredIdentity_Db = False
+        self.bDiscoveredIdentity_Cache = False
         #self.bPrivate = "**" in self.Name
         self.bProfile = False
         self.bMatchHistory = False
+        self.bSameTeam = bSameTeam
         self.Refresh = None
         self.bHeroes = False
         self.bMatched = False
@@ -1519,13 +1523,39 @@ class Player:
         rank_lv = data.get("rank", {}).get("level", None)
         self.Rank = rank_lv
         self.bCached = False
-        if not bRefresh:
-            match = CachedTeams.find_player(self)
-            if match:
-                self.bCached = True
-                print(f"Player {self.Name} is cached.")
-            else:
-                self.bCached = False
+        if "**" in self.Name:
+            if not bRefresh and not self.bSameTeam:
+                match = CachedTeams.find_player(self)
+                if match:
+                    self.bCached = True
+                    if not match.get('name', None) and not match.get('uid', None):
+                        pass
+                    else:
+                        print(
+                                f" ~ \033[95m 🔍 Player identified via recent players Cache:\033[0m "
+                                f" \033[93m{self.Name}\033[0m -> \033[92m{match.get('name')}\033[0m "
+                                f" Uid -> \033[93m{match.get('uid')}\033[0m | "
+                            )
+                        self.StarName = self.Name
+                        self.bDiscoveredIdentity_Cache = True
+                        self.Name = match.get('name')
+                        self.Uid = match.get('uid')
+                        self.bPrivate = False
+                        self.bCached = True
+                        import tracker_trim
+                        data = tracker_trim.getRivalsDataProficiency(self.Uid)
+                        if data:
+                            self.add_proficiency_late(data)
+                            self.bRivalsProficiency = True
+                        else:
+                            blank_proficiency = getDefaultProficiency()
+                            self.add_proficiency_late(blank_proficiency)
+
+                        
+
+
+                else:
+                    self.bCached = False
         
 
         self.RivalsDataRankedInfo = RANK_DATA.get(rank_lv, (None, None, None, None)) if rank_lv is not None else (None, None, None, None)
@@ -1551,6 +1581,7 @@ class Player:
                     print("pass fingerporint")
                 else:
                     self.bFingerprintName = False
+                    
                     result = self.Fingerprint.find_match()
                     name = result.get("name") if result else None
                     if name and "**" not in name:
@@ -1582,13 +1613,14 @@ class Player:
                                         self.Icon = str(icon) if icon else "Unknown"
                                         self.Name = Name
                                         print(
-                                            f" ~ \033[92m - Player identified via fingerprint database: "
-                                            f" {old_name} -> {self.Name} "
-                                            f" Uid -> {self.Uid} | "
-                                            f" Base Score: {base_score}% | Adjusted Score: ({best_score}%)\033[0m"
+                                            f" ~ \033[96m 🔍 Player identified via fingerprint database:\033[0m "
+                                            f" \033[93m{old_name}\033[0m -> \033[92m{self.Name}\033[0m "
+                                            f" Uid -> \033[93m{self.Uid}\033[0m | "
+                                            f" Base Score: \033[92m{base_score}%\033[0m | Adjusted Score: \033[92m({best_score}%)\033[0m"
                                         )
                                         self.bDiscoveredIdentity_Db = True
                                         self.StarName = old_name
+                                        self.bPrivate = False
 
                             
 
@@ -1605,6 +1637,7 @@ class Player:
         flag = False
         if bRefresh:
             return
+        
         for hero_data in data.get("proficiency") or []:
             id = hero_data.get("hero_id", "Unknown")
             if id == 1057:
@@ -1619,10 +1652,14 @@ class Player:
                 hero = Hero(hero_data)
                 hero.bRivalsData = True
                 self.Heroes[hero.Name] = hero
+
+
         if flag:
             self.bRivalsProficiency = True
             self.bRivalsHeroes = True
             self.bRivalsData = True
+
+        
 
         flag = False
         for hero_data in data.get("top_heroes") or []:
@@ -1740,6 +1777,7 @@ class Player:
                 self.Heroes[name] = hero
 
             hero.bRivalsData = True
+            
             flag = True
 
         return fingerprint_data if flag else None
@@ -2101,8 +2139,9 @@ class MatchGG:
                     
 
                 if private_players and public_players:
-                    import tracker_trim
+                    
                     for pub in public_players:
+                        import tracker_trim
                         data = tracker_trim.getRivalsDataTeammates(pub)
                         if data is None:
                             continue
@@ -2254,14 +2293,14 @@ class Match:
         ]
 
         self.players_teammates = [
-                    Player(data, bRefresh=bRefresh, id=key)
+                    Player(data, bRefresh=bRefresh, bSameTeam=True, id=key)
                     for key, data in players_data
                     if data.get("side") == self.UserTeam
                 ]
         
         self.Parties: dict[str, Lobby] = {}
 
-        #self.bCached = True   #Enable to debug private teammate search
+        self.bCached = True   #Enable to debug private teammate search
         if self.bCached:
             for player in self.players + self.players_teammates:
                 party = player.TeamId
@@ -2405,7 +2444,7 @@ class Match:
     def check_for_teammates(self):
         
         return_fp = False
-        import tracker_trim
+        #import tracker_trim
         
         start = time.perf_counter()
         iterations = 0
@@ -2423,7 +2462,7 @@ class Match:
             players = party.players
             private_players = [p for p in players if "**" in p.Name]
             public_players = [p for p in players if "**" not in p.Name]
-            if not public_players or len(private_players) == 0:
+            if len(public_players) == 0 or len(private_players) == 0:
                 continue
             count = len(private_players)
             for pub in public_players:
@@ -2431,7 +2470,7 @@ class Match:
                     break
 
                 iterations += 1 # Increment iteration count for each public player check
-
+                import tracker_trim
                 data = tracker_trim.getRivalsDataTeammates(pub)
                 if not data:
                     continue
@@ -2479,7 +2518,7 @@ class Match:
                                 
 
         end = time.perf_counter()
-        print(f"Time taken: {end - start} seconds for {iterations} iterations")
+        print(f"Time taken: {round(end - start, 3)} seconds for {iterations} iterations\n")
 
 
 
@@ -2562,7 +2601,7 @@ class CachedParties:
         for party_id, party_data in (data or {}).items():
             timestamp = party_data.get("time", 0)
 
-            if get_minutes_old(timestamp) > 180:
+            if get_minutes_old(timestamp) > 300:
                 continue
 
             if not party_data.get("players"):
@@ -2587,13 +2626,13 @@ class CachedParties:
             if str(cached.get("uid")) == str(player.Uid):
                 test += 1
             if str(cached.get("icon")) == str(player.Icon):
-                test += 1
+                test += 5
             if abs(int(cached.get("wins", 0)) - int(player.Wins)) <= 6:
                 test += 1
 
             if abs(int(cached.get("rank", 0)) - int(player.Rank)) <= 1:
                 test += 1
-            if test >= 2:
+            if test >= 5:
                 return cached
 
         return None

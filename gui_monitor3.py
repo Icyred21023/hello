@@ -164,7 +164,7 @@ def get_mastery_fps(hero_name):
     fps, qty = HERO_ANIMATION_DATA.get(hero_name, {}).get("fps", 30), HERO_ANIMATION_DATA.get(hero_name, {}).get("sheets", 1)
     if qty > 1:
         rng = random.randint(0, 100)
-        qty = 1 if rng >75 else 0
+        qty = 1 if rng >97 else 0
         
 
         return fps, qty

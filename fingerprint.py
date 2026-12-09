@@ -98,7 +98,7 @@ class Fingerprint:
     def init_fingerprint_db(cls):
         cls.db.init_fingerprint_db()
 
-    def compare_fingerprints(self, stored, threshold=85.0):
+    def compare_fingerprints(self, stored, threshold=92.0):
         """Compare two profiles for progression compatibility, not identity."""
         if not 0 <= threshold <= 100:
             raise ValueError('threshold must be between 0 and 100')
@@ -119,20 +119,36 @@ class Fingerprint:
             return fail('Empty proficiency profile')
         weighted = total = 0.0
         growth = {}
+        cumulative_delta = 0
+
         for hero, data in old.items():
             if hero not in live:
                 return fail(f'Missing hero {hero}')
+
             delta = live[hero]['level'] - data['level']
+
             if delta < 0:
                 return fail(f'Level decreased for hero {hero}')
+
             growth[hero] = delta
             weight = 1 + math.log2(1 + data['level'])
-            similarity = math.exp(-delta / 50)
+
+            cumulative_delta += delta
+
+            growth_pressure = cumulative_delta / 15
+            penalty = math.exp(
+                -delta * 0.002 * growth_pressure ** 3.0
+            )
+
+            similarity = math.exp(-delta / 50) * penalty
+
             if delta == 0:
                 difference = abs(live[hero]['points'] - data['points'])
                 similarity *= 0.9 + 0.1 * math.exp(-difference / 5000)
+
             weighted += weight * similarity
             total += weight
+
         score = 100 * weighted / total
         return {
             'match': score >= threshold,
@@ -143,6 +159,7 @@ class Fingerprint:
             'quality_penalty': round((1 - quality_factor) * 100, 2),
             'live_quality': live_quality,
             'stored_quality': stored_quality,
+            'cumulative_delta': cumulative_delta,
             'reason': 'Compatible progression' if score >= threshold else 'Below threshold',
             'growth': growth,
             'new_heroes': sorted(set(live) - set(old), key=int)

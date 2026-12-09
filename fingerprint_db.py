@@ -143,6 +143,7 @@ class Fingerprint_DB:
         matches = []
         for profile in self.load_all_fingerprints().values():
             result = fingerprint.compare_fingerprints(profile['proficiency'], threshold)
+            
             if result['match']:
                 matches.append(dict(result, id=profile['id'], name=profile['name']))
         return sorted(matches, key=lambda m: (-m['score'], m['id']))
