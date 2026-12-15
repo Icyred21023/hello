@@ -20,7 +20,7 @@ else:
 # -----------------------------------------------------------------------------
 
 HERO_DIRECTORY = Path(
-    r"C:\Users\Chloroform\Desktop\MarvelBans\fGui Assets\Heroes"
+    r"C:\Users\Diddy\Desktop\MarvelBans\fGui Assets\Heroes"
 )
 
 # The viewer checks Heroes\mastery first, then Heroes itself. This supports both

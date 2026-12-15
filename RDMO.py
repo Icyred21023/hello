@@ -2263,15 +2263,18 @@ class Match:
 
         self.start_time = data.get("start_time", None)
 
-        self.refresh_time = self.start_time + 150 if self.start_time is not None else None
+        self.refresh_time = self.start_time + 245 if self.start_time is not None else None
         self.elapsed_time = self.get_elapsed_time() if self.start_time is not None else None
         if self.start_time is not None:
             if enemy_team is None and not bRefresh:
-                if self.elapsed_time < 150:
-                    print(f"Scheduling live match refresh in 150 seconds for match starting at {self.start_time}")
+                if self.elapsed_time < 245:
+                    print(f"Scheduling live match refresh in 245 seconds for match starting at {self.start_time}")
 
-                    self.schedule_callback(150, lambda: self.refresh_live_match(note="Scheduled refresh"))
-                elif self.elapsed_time >= 150:
+                    self.refresh_timer = self.schedule_callback(
+                        245,
+                        lambda: self.refresh_live_match(note="Scheduled refresh")
+                    )
+                elif self.elapsed_time >= 245:
                     print(f"Match has already been running for {self.elapsed_time} seconds, no need to schedule a refresh.")
 
         # Convert once because we'll need to traverse twice
@@ -2355,15 +2358,29 @@ class Match:
 
         if note:
             print("\033[94m♻ Auto Refreshing Match\033[0m")
+
+        if not live_match_data or "Error" in live_match_data:
+            return
         fresh_start_time = live_match_data.get("start_time")
         if self.start_time is None or self.start_time != fresh_start_time:
             print("⛔ Refreshed Match \033[91mdoes not match\033[0m original Match")
             return
         # Initialize temporary Refreshed Match Object and filter/compare players
+        if any("**" in (p.get("name") or "")
+            for p in live_match_data.get("players", {}).values()):
+
+            print("Hidden players still present. Retrying in 10s")
+            self.refresh_time = time.time() + 10
+
+            self.refresh_timer = self.schedule_callback(
+                self.refresh_time - self.start_time,
+                lambda: self.refresh_live_match(note="Scheduled retry")
+            )
+            return
+            
         self.RefreshMatch = Match(live_match_data, bRefresh = True)
         
-        if not live_match_data or "Error" in live_match_data:
-            return
+        
 
         
 

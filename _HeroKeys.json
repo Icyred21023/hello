@@ -32,6 +32,10 @@
     "name": "Deadpool (Vanguard)",
     "roles": ["Vanguard"]
   },
+    "1071": {
+    "name": "Dracula",
+    "roles": ["Vanguard"]
+  },
   "10572": {
     "name": "Deadpool (Duelist)",
     "roles": ["Duelist"]

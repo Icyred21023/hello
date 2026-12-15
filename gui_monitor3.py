@@ -104,6 +104,7 @@ HERO_SHORTNAME = {
 HERO_ANIMATION_DATA = {
     "Gorr The God Butcher": {"fps": 38, "sheets": 1},
     "Devil Dinosaur": {"fps": 26, "sheets": 1},
+    "Dracula": {"fps": 32, "sheets": 1},
     "Black Cat": {"fps": 30, "sheets": 1},
     "White Fox": {"fps": 30, "sheets": 2},
     "Elsa Bloodstone": {"fps": 30, "sheets": 1},

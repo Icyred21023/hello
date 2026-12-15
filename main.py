@@ -2,7 +2,7 @@ import updater
 import dependency_checker
 import config
 import os
-import sys
+import sys 
 
 bNewGui = True
 

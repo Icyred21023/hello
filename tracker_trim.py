@@ -284,7 +284,7 @@ class Browser:
 
             if status == 403 and "turnstile required" in text.lower():
                 print("⚠️ Turnstile detected, refreshing browser: try to verify.")
-                self.driver.get("https://rivalsdata.com/player/21398881")
+                self.driver.get("https://rivalsdata.com/player/448275725")
                 self.set_captcha_window()
                 time.sleep(3)
                 self.set_tiny_window()
@@ -861,10 +861,15 @@ def getLive():
             data = b.fetch_post(url, pay)
 
             if data and "error" not in data:
+                msg = f"Attempt {attempt}/10 succeeded"
                 print(f"\r✅ Live match data fetched for {config.USER_NAME} from RivalsData.".ljust(120))
                 return data, None
+            elif data and "error" in data:
+                msg = f"{data['error']}"
+                msg = f"Attempt {attempt}/10 failed: '{msg}'"
 
-            msg = f"Attempt {attempt}/10 failed: Invalid response"
+            else:
+                msg = f"Attempt {attempt}/10 failed: Invalid response"
 
         except Exception as e:
             msg = f"Attempt {attempt}/10 failed: {e}"
