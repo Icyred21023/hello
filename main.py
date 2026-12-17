@@ -100,7 +100,7 @@ if not config.mobile_mode:
 
 
 if __name__ == "__main__":
-    ##create_desktop_launcher()wwwwwwwww
+    ##create_desktop_launcher()wwwwwwwwww
     if config.bUseCloudSync:
         startup_cloud_sync()
     

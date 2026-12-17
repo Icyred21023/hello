@@ -1237,17 +1237,26 @@ def getRivalsDataFull(match: Match | list):
 
 
     def fetchLatestSeasonData():
-        js = b.fetch_get_js(
-            "https://rivalsdata.com/assets/ranks-PWdHicQc.js"
-        )
+        try:
+            js = b.fetch_get_js(
+                "https://rivalsdata.com/assets/ranks-BiAAcu_R.js"
+            )
+        
 
-        data = parseJSSeason(js)
+            if js is None or "error" in js:
+                return None
 
-        saveLatestSeasonData(data)
+            data = parseJSSeason(js)
+            
 
-        print("❗❗ Fetched and saved latest season data.")
+            saveLatestSeasonData(data)
 
-        return data
+            print("❗❗ Fetched and saved latest season data.")
+
+            return data
+        except Exception as e:
+            print(f"Error fetching latest season data: {e}")
+            return None
 
 
     def parseSeasonJSON(data):
@@ -1303,14 +1312,16 @@ def getRivalsDataFull(match: Match | list):
                 season = parseSeasonJSON(data)
 
                 if season is not None:
-                    return season
+                    season2 = season
 
             except (KeyError, TypeError, ValueError):
                 print("⚠️ Local season metadata invalid.")
 
         # Fetch latest data
-        data = fetchLatestSeasonData()
-
+        data = fetchLatestSeasonData(
+        )
+        if data is None:
+            return None
         # Recalculate using refreshed data
         season = parseSeasonJSON(data)
 
@@ -1319,8 +1330,11 @@ def getRivalsDataFull(match: Match | list):
                 "Unable to determine current season "
                 "from updated RivalsData metadata."
             )
-        config.season = season
-        return season
+        if int(season) > int(season2):
+            return int(season)
+        
+        return int(season2)
+        
 
     
     global BROWSER
@@ -1346,6 +1360,7 @@ def getRivalsDataFull(match: Match | list):
 
     if season_api > config.season:
         print(f"Rivalsdata.com has a newer season ({season_api}) than the configured season ({config.season}). Updating config.season to {season_api}.")
+        config.season = season_api
         config.save_season(season_api)
     else:
         
