@@ -2039,7 +2039,8 @@ class PlayerFrame:
     def _build_outer(self):
         
         #self.superframe.createSuperFrameImage(img_key="Yellow Glow", x=self.x+214, y=self.y+745, anc="c") if self.len != 6 else None
-        self.superframe.createSuperFrameImage(img_key="heroframe2", x=self.x, y=self.y, anc="nw" ,tags=self.tag)
+        fr = "heroframe2" if not self.player.bRefreshGUI else "heroframe2_refresh"
+        self.superframe.createSuperFrameImage(img_key=fr, x=self.x, y=self.y, anc="nw" ,tags=self.tag)
         a = 1 if self.player.bProfile else 0
         a += 1 if self.player.bMatchHistory else 0
         a += 1 if self.player.bHeroes else 0
