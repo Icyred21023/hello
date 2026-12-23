@@ -2050,7 +2050,8 @@ class PlayerFrame:
 
 
         elif a == 3:
-            self.superframe.createSuperFrameImage(img_key="success", x=self.x+43, y=self.y+388, anc="nw", tags=self.tag)
+            
+            self.superframe.createSuperFrameImage(img_key="success", x=self.x+43, y=self.y+388, anc="nw", tags=self.tag) if not self.player.bRefreshGUI else None
 
     
         
