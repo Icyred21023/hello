@@ -566,43 +566,43 @@ def build_rivalsdata_url_payload(kind="player", mid="null", uid=config.USER_UID,
     
     
 
-def build_tracker_url(ign=None, kind="matches",season = config.season, mid=None):
+# def build_tracker_url(ign=None, kind="matches",season = config.season, mid=None):
     
     
     
         
-    if "matches" in kind.lower():
-        if ign is None:
-            return False
-        return f"https://api.tracker.gg/api/v2/marvel-rivals/standard/matches/ign/{ign}?mode=competitive&season={season}"
+#     if "matches" in kind.lower():
+#         if ign is None:
+#             return False
+#         return f"https://api.tracker.gg/api/v2/marvel-rivals/standard/matches/ign/{ign}?mode=competitive&season={season}"
         
-    elif "overview" in kind.lower():
-        if ign is None:
-            return False
-        return f"https://api.tracker.gg/api/v2/marvel-rivals/standard/profile/ign/{ign}/segments/career?mode=competitive"
+#     elif "overview" in kind.lower():
+#         if ign is None:
+#             return False
+#         return f"https://api.tracker.gg/api/v2/marvel-rivals/standard/profile/ign/{ign}/segments/career?mode=competitive"
         
-    elif "profile" in kind.lower():
-        if ign is None:
-            return False
-        return f"https://api.tracker.gg/api/v2/marvel-rivals/standard/profile/ign/{ign}/segments/career?mode=competitive&season={season}"
+#     elif "profile" in kind.lower():
+#         if ign is None:
+#             return False
+#         return f"https://api.tracker.gg/api/v2/marvel-rivals/standard/profile/ign/{ign}/segments/career?mode=competitive&season={season}"
         
-    elif "summary" in kind.lower():
-        if ign is None:
-            return False
-        return f"https://api.tracker.gg/api/v2/marvel-rivals/standard/profile/ign/{ign}/summary"
+#     elif "summary" in kind.lower():
+#         if ign is None:
+#             return False
+#         return f"https://api.tracker.gg/api/v2/marvel-rivals/standard/profile/ign/{ign}/summary"
     
-    elif "detailedmatch" in kind.lower():
-        if mid is None:
-            return None
-        return f"https://api.tracker.gg/api/v2/marvel-rivals/standard/matches/{mid}"
-    elif "live" in kind.lower():
-        if ign is None:
-            return None
-        return f"https://api.tracker.gg/api/v2/marvel-rivals/standard/matches/ign/{ign}/live?"
-    elif "metadata" in kind.lower():
-        return f"https://api.tracker.gg/api/v1/marvel-rivals/metadata/type/hero"
-    else:
-        return None
+#     elif "detailedmatch" in kind.lower():
+#         if mid is None:
+#             return None
+#         return f"https://api.tracker.gg/api/v2/marvel-rivals/standard/matches/{mid}"
+#     elif "live" in kind.lower():
+#         if ign is None:
+#             return None
+#         return f"https://api.tracker.gg/api/v2/marvel-rivals/standard/matches/ign/{ign}/live?"
+#     elif "metadata" in kind.lower():
+#         return f"https://api.tracker.gg/api/v1/marvel-rivals/metadata/type/hero"
+#     else:
+#         return None
         
         
 def safe_ign(name):
@@ -746,20 +746,20 @@ def getRivalsDataMatchHistory(player: Player):
         print(e)
         return None
     
-def getGGHeroesMetadata():
-    b, bGetSite = BROWSER_check_init()
-    driver = b.driver
+# def getGGHeroesMetadata():
+#     b, bGetSite = BROWSER_check_init()
+#     driver = b.driver
     
-    url = build_tracker_url(kind="metadata")
-    if url is None:
-        print(f"❌ Tracker.gg heroes metadata fetch failed - Invalid URL.")
-        return None
-    try:
-        data = b.fetch_get(url)
-        return data
-    except Exception as e:
-        print(e)
-        return None
+#     url = build_tracker_url(kind="metadata")
+#     if url is None:
+#         print(f"❌ Tracker.gg heroes metadata fetch failed - Invalid URL.")
+#         return None
+#     try:
+#         data = b.fetch_get(url)
+#         return data
+#     except Exception as e:
+#         print(e)
+#         return None
 def getRivalsDataProficiency(uid):
     b, bGetSite = BROWSER_check_init()
     driver = b.driver
@@ -872,7 +872,10 @@ def getLive():
                 msg = f"Attempt {attempt}/10 failed: Invalid response"
 
         except Exception as e:
-            msg = f"Attempt {attempt}/10 failed: {e}"
+            import traceback
+            traceback.print_exc()
+
+            msg = f"Attempt {attempt}/10 failed: {type(e).__name__}: {e}"
 
             if "load" in str(e).lower():
                 msg += " [Loading Trigger]"
@@ -885,246 +888,247 @@ def getLive():
     print("\rMax attempts reached. Exiting.".ljust(120))
     return None, None
 
-def getLiveGG():
-    # ----------------------------
-    # Browser setup
-    # ----------------------------
-    #kill_selenium_chrome()
-    # brave_path = r"C:\Program Files\BraveSoftware\Brave-Browser\Application"
-    # chrome_path = r"C:\Program Files\Google\Chrome\Application"
+# def getLiveGG():
+#     # ----------------------------
+#     # Browser setup
+#     # ----------------------------
+#     #kill_selenium_chrome()
+#     # brave_path = r"C:\Program Files\BraveSoftware\Brave-Browser\Application"
+#     # chrome_path = r"C:\Program Files\Google\Chrome\Application"
 
 
 
-    # # ---- BRAVE BROWSER DETECTION ----
+#     # # ---- BRAVE BROWSER DETECTION ----
 
-    # if os.path.exists(brave_path):
-    #     bBraveBrowser = True
-    #     data_dir = config.brave_data_dir
-    #     browser_path = r"C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe"
-    #     kill_brave_selenium_instances()
-    #     brave_major = get_installed_brave_major_version(default=147)
+#     # if os.path.exists(brave_path):
+#     #     bBraveBrowser = True
+#     #     data_dir = config.brave_data_dir
+#     #     browser_path = r"C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe"
+#     #     kill_brave_selenium_instances()
+#     #     brave_major = get_installed_brave_major_version(default=147)
 
 
-    # Added only because the requested source excerpt ends here.
-    global BROWSER
-    if BROWSER is None:
+#     # Added only because the requested source excerpt ends here.
+#     global BROWSER
+#     if BROWSER is None:
         
-        BROWSER = Browser()
+#         BROWSER = Browser()
 
-    elif BROWSER.driver is None:
-        BROWSER = Browser()
-    else:
-        #BROWSER.kill_all()
-        print()
+#     elif BROWSER.driver is None:
+#         BROWSER = Browser()
+#     else:
+#         #BROWSER.kill_all()
+#         print()
         
-    b = BROWSER
-    driver = b.driver
-    driver.get("https://tracker.gg/")
-    if driver.title == "Just a moment...":
-        b.set_captcha_window()
-        b.wait_for_captcha()
-        b.set_tiny_window()
+#     b = BROWSER
+#     driver = b.driver
+#     driver.get("https://tracker.gg/")
+#     if driver.title == "Just a moment...":
+#         b.set_captcha_window()
+#         b.wait_for_captcha()
+#         b.set_tiny_window()
     
     
-    url = build_tracker_url(ign=config.USER_NAME, kind="live")
+#     url = build_tracker_url(ign=config.USER_NAME, kind="live")
     
     
-    attempt = 1
+#     attempt = 1
 
-    while True:    
-        try:
-            print(f"Attempt {attempt} to fetch live match data for {config.USER_NAME} from RivalsData...")
-            data = b.fetch_get(url)
-            if data:
-                print(f"✅ Live match data fetched for {config.USER_NAME} from RivalsData.")
-                break
-            attempt += 1
-            if attempt > 5:
-                print("Max attempts reached. Exiting.")
-                return None, None
+#     while True:    
+#         try:
+#             print(f"Attempt {attempt} to fetch live match data for {config.USER_NAME} from RivalsData...")
+#             data = b.fetch_get(url)
+#             if data:
+#                 print(f"✅ Live match data fetched for {config.USER_NAME} from RivalsData.")
+#                 break
+#             attempt += 1
+#             if attempt > 5:
+#                 print("Max attempts reached. Exiting.")
+#                 return None, None
         
-        except Exception as e:
-            print(f"Attempt {attempt} failed: {e}")
-            time.sleep(3)
-            attempt += 1
-            if "load" in str(e).lower():
-                print("Loading Trigger")
-            if attempt > 5:
-                print("Max attempts reached. Exiting.")
-                return None, None
+#         except Exception as e:
+#             print(f"Attempt {attempt} failed: {e}")
+#             time.sleep(3)
+#             attempt += 1
+#             if "load" in str(e).lower():
+#                 print("Loading Trigger")
+#             if attempt > 5:
+#                 print("Max attempts reached. Exiting.")
+#                 return None, None
     
-    return data, None
-    while True:
-        try:
-            print(f"Step 1: Attempt {attempt} to find live match for {config.USER_NAME} from RivalsData...")
-            data = b.fetch_post(url, pay)
+#     return data, None
+#     while True:
+#         try:
+#             print(f"Step 1: Attempt {attempt} to find live match for {config.USER_NAME} from RivalsData...")
+#             data = b.fetch_post(url, pay)
             
-            m = parsePlayer(data)
-            if m:
-                print(f"✅ Step 1: Live match found for {config.USER_NAME} from RivalsData: In Battle = {m}")
-                break
-            time.sleep(3)
-            attempt += 1
-            if attempt > 5:
-                print("Step 1: Max attempts reached. Exiting.")
-                return None, None
-        except Exception as e:
-            print(f"Step 1: Attempt {attempt} failed: {e}")
-            time.sleep(3)
-            attempt += 1
-            if attempt > 5:
-                print("Step 1: Max attempts reached. Exiting.")
-                return None, None
+#             m = parsePlayer(data)
+#             if m:
+#                 print(f"✅ Step 1: Live match found for {config.USER_NAME} from RivalsData: In Battle = {m}")
+#                 break
+#             time.sleep(3)
+#             attempt += 1
+#             if attempt > 5:
+#                 print("Step 1: Max attempts reached. Exiting.")
+#                 return None, None
+#         except Exception as e:
+#             print(f"Step 1: Attempt {attempt} failed: {e}")
+#             time.sleep(3)
+#             attempt += 1
+#             if attempt > 5:
+#                 print("Step 1: Max attempts reached. Exiting.")
+#                 return None, None
                        
     
 
-    attempt = 1
-    while True:    
-        try:
-            print(f"Step 2: Attempt {attempt} to fetch live match data for {config.USER_NAME} from RivalsData...")
-            url, pay = build_rivalsdata_url_payload(kind="live2", mid=m)
-            data = b.fetch_post(url, pay)
-            if data:
-                print(f"✅ Step 2: Live match data fetched for {config.USER_NAME} from RivalsData.")
-                break
-            attempt += 1
+#     attempt = 1
+#     while True:    
+#         try:
+#             print(f"Step 2: Attempt {attempt} to fetch live match data for {config.USER_NAME} from RivalsData...")
+#             url, pay = build_rivalsdata_url_payload(kind="live2", mid=m)
+#             data = b.fetch_post(url, pay)
+#             if data:
+#                 print(f"✅ Step 2: Live match data fetched for {config.USER_NAME} from RivalsData.")
+#                 break
+#             attempt += 1
         
-        except Exception as e:
-            print(f"Step 2: Attempt {attempt} failed: {e}")
-            time.sleep(2)
-            attempt += 1
-            if attempt > 5:
-                print("Step 2: Max attempts reached. Exiting.")
-                return None, None
+#         except Exception as e:
+#             print(f"Step 2: Attempt {attempt} failed: {e}")
+#             time.sleep(2)
+#             attempt += 1
+#             if attempt > 5:
+#                 print("Step 2: Max attempts reached. Exiting.")
+#                 return None, None
     
-    return data, m
+#     return data, m
 
-def fetch_tracker_api(browser: Browser | None, ign: str, kind: str, season: int | None = None, mid: str | None = None):
-    """Fetch Tracker.gg data and always return: (data, status, message).
+# def fetch_tracker_api(browser: Browser | None, ign: str, kind: str, season: int | None = None, mid: str | None = None):
+#     """Fetch Tracker.gg data and always return: (data, status, message).
 
-    status is one of: "Success", "Private", "Error".
-    """
-    if browser is None:
-        return None, "Error", "Browser is not initialized"
+#     status is one of: "Success", "Private", "Error".
+#     """
+#     if browser is None:
+#         return None, "Error", "Browser is not initialized"
 
-    season = config.season if season is None else season
-    url = build_tracker_url(ign=ign, kind=kind, season=season, mid=mid)
+#     season = config.season if season is None else season
+#     url = build_tracker_url(ign=ign, kind=kind, season=season, mid=mid)
 
-    if not url:
-        return None, "Error", f"Could not build Tracker.gg URL for kind '{kind}'"
+#     if not url:
+#         return None, "Error", f"Could not build Tracker.gg URL for kind '{kind}'"
 
-    try:
-        data = browser.fetch_get(url)
-    except Exception as e:
-        return None, "Error", f"{type(e).__name__}: {e}"
+#     try:
+#         data = browser.fetch_get(url)
+#     except Exception as e:
+#         return None, "Error", f"{type(e).__name__}: {e}"
 
-    status, message = check_gg_response(data=data, kind=kind)
+#     status, message = check_gg_response(data=data, kind=kind)
 
-    if status == "Success":
-        return data, status, message
+#     if status == "Success":
+#         return data, status, message
 
-    return None, status, message
+#     return None, status, message
 
 
-def fetch_and_add_tracker(player: Player, browser: Browser, ign: str, kind: str,
-                          season: int | None = None, label: str | None = None, mid: str | None = None):
-    """Fetch one Tracker.gg endpoint and add it to player only on success."""
-    data, status, message = fetch_tracker_api(
-        browser=browser,
-        ign=ign,
-        kind=kind,
-        season=season,
-        mid=mid
-    )
+# def fetch_and_add_tracker(player: Player, browser: Browser, ign: str, kind: str,
+#                           season: int | None = None, label: str | None = None, mid: str | None = None):
+#     """Fetch one Tracker.gg endpoint and add it to player only on success."""
+#     data, status, message = fetch_tracker_api(
+#         browser=browser,
+#         ign=ign,
+#         kind=kind,
+#         season=season,
+#         mid=mid
+#     )
 
-    label = label or kind.replace("_", " ").title()
+#     label = label or kind.replace("_", " ").title()
 
-    if status == "Success":
-        #if kind == "matches":
-            #path = os.path.join(config.FullDebug_dir, f"{player.Name}_{kind}.json")
-            #helpers.save_json(path=path, data=data)
-        add_method = getattr(player, f"add_{kind}", None)
-        if not callable(add_method):
-            print(f"\t❌ \033[1m{label}\033[0m has no player.add_{kind}() method.")
-            return "Error"
-        add_method(data)
+#     if status == "Success":
+#         #if kind == "matches":
+#             #path = os.path.join(config.FullDebug_dir, f"{player.Name}_{kind}.json")
+#             #helpers.save_json(path=path, data=data)
+#         add_method = getattr(player, f"add_{kind}", None)
+#         if not callable(add_method):
+#             print(f"\t❌ \033[1m{label}\033[0m has no player.add_{kind}() method.")
+#             return "Error"
+#         add_method(data)
             
 
-        print(f"\t✅ \033[1m{label}\033[0m fetched successfully.")
+#         print(f"\t✅ \033[1m{label}\033[0m fetched successfully.")
         
-        return "Success"
+#         return "Success"
 
-    if status == "Private":
-        print(f"\t❌ \033[1m{label}\033[0m is private or not available.")
-        return "Private"
+#     if status == "Private":
+#         print(f"\t❌ \033[1m{label}\033[0m is private or not available.")
+#         return "Private"
 
-    print(f"\t❌ \033[1m{label}\033[0m fetch error: {message}")
-    return "Error"
+#     print(f"\t❌ \033[1m{label}\033[0m fetch error: {message}")
+#     return "Error"
 
 
-def check_gg_response(data: dict | None, kind: str):
-    """Validate Tracker.gg response and return (status, message)."""
-    if not isinstance(data, dict):
-        return "Error", f"Response is not a dict for kind '{kind}'"
+# def check_gg_response(data: dict | None, kind: str):
+#     """Validate Tracker.gg response and return (status, message)."""
+#     if not isinstance(data, dict):
+#         return "Error", f"Response is not a dict for kind '{kind}'"
 
-    errors = data.get("errors")
-    if errors:
-        error = errors[0] if isinstance(errors, list) and errors else errors
+#     errors = data.get("errors")
+#     if errors:
+#         error = errors[0] if isinstance(errors, list) and errors else errors
 
-        if isinstance(error, dict):
-            code = str(error.get("code", "Error"))
-            message = str(error.get("message", "Unknown API error"))
-        else:
-            code = "Error"
-            message = str(error)
+#         if isinstance(error, dict):
+#             code = str(error.get("code", "Error"))
+#             message = str(error.get("message", "Unknown API error"))
+#         else:
+#             code = "Error"
+#             message = str(error)
 
-        if "private" in code.lower() or "private" in message.lower():
-            return "Private", f"{code}: {message}"
+#         if "private" in code.lower() or "private" in message.lower():
+#             return "Private", f"{code}: {message}"
 
-        return "Error", f"{code}: {message}"
+#         return "Error", f"{code}: {message}"
 
-    payload = data.get("data")
-    if payload is None:
-        return "Error", f"Response has no 'data' for kind '{kind}'"
+#     payload = data.get("data")
+#     if payload is None:
+#         return "Error", f"Response has no 'data' for kind '{kind}'"
 
-    if kind == "matches":
-        if not isinstance(payload, dict):
-            return "Error", "Matches response 'data' is not a dict"
+#     if kind == "matches":
+#         if not isinstance(payload, dict):
+#             return "Error", "Matches response 'data' is not a dict"
 
-        matches = payload.get("matches")
-        if not isinstance(matches, list):
-            return "Error", "Matches response has no valid 'matches' list"
-        if not matches:
-            return "Error", "Matches list is empty"
+#         matches = payload.get("matches")
+#         if not isinstance(matches, list):
+#             return "Error", "Matches response has no valid 'matches' list"
+#         if not matches:
+#             return "Error", "Matches list is empty"
 
-        return "Success", f"{len(matches)} matches"
+#         return "Success", f"{len(matches)} matches"
 
-    if kind == "summary":
-        if not isinstance(payload, dict):
-            return "Error", "Summary response 'data' is not a dict"
+#     if kind == "summary":
+#         if not isinstance(payload, dict):
+#             return "Error", "Summary response 'data' is not a dict"
 
-        current_season = (payload.get("metadata") or {}).get("currentSeason")
-        if current_season is None:
-            return "Error", "Summary response has no currentSeason"
+#         current_season = (payload.get("metadata") or {}).get("currentSeason")
+#         if current_season is None:
+#             return "Error", "Summary response has no currentSeason"
 
-        return "Success", f"Current season = {current_season}"
+#         return "Success", f"Current season = {current_season}"
 
-    if kind in ("profile", "overview"):
-        if isinstance(payload, dict):
-            segments = payload.get("segments")
-            if not isinstance(segments, list):
-                return "Error", f"{kind.title()} response has no valid 'segments' list"
-        elif isinstance(payload, list):
-            segments = payload
-        else:
-            return "Error", f"Unexpected {kind} data type: {type(payload).__name__}"
+#     if kind in ("profile", "overview"):
+#         if isinstance(payload, dict):
+#             segments = payload.get("segments")
+#             if not isinstance(segments, list):
+#                 return "Error", f"{kind.title()} response has no valid 'segments' list"
+#         elif isinstance(payload, list):
+#             segments = payload
+#         else:
+#             return "Error", f"Unexpected {kind} data type: {type(payload).__name__}"
 
-        if not segments:
-            return "Error", f"{kind.title()} segments list is empty"
+#         if not segments:
+#             return "Error", f"{kind.title()} segments list is empty"
 
-        return "Success", f"{len(segments)} segments"
+#         return "Success", f"{len(segments)} segments"
 
-    return "Success", "Valid response"
+#     return "Success", "Valid response"
+
 
 def check_isPrivate(d):
     e = d.get("errors", None)
@@ -1133,19 +1137,19 @@ def check_isPrivate(d):
     else:
         return True
     
-def parseCurrentSeason(d):
-    data = d.get("data", None)
-    if data:
-        current_season = data.get("currentSeasonInfo", None)
-        if current_season:
-            if "name" in current_season:
-                st = current_season.get("name", None)
-                match = re.search(r'S(\d+(?:\.\d+)?)', st)
+# def parseCurrentSeason(d):
+#     data = d.get("data", None)
+#     if data:
+#         current_season = data.get("currentSeasonInfo", None)
+#         if current_season:
+#             if "name" in current_season:
+#                 st = current_season.get("name", None)
+#                 match = re.search(r'S(\d+(?:\.\d+)?)', st)
 
-                if match:
-                    season = float(match.group(1))
-                     # "9.5"
-                    return season, int(season*2)
+#                 if match:
+#                     season = float(match.group(1))
+#                      # "9.5"
+#                     return season, int(season*2)
                 
 def doDebug(player: Player, ign: str):
     path = os.path.join(config.script_dir, "debug", "_LiveDebug")
@@ -1197,30 +1201,30 @@ def getFullMatchRivalsData(mid):
     #data = b.fetch_get(url)
     return status
 
-def getFullMatchGG(obj, mid):
-    global BROWSER
-    if BROWSER is None:
-        BROWSER = Browser()
-    elif BROWSER.driver is None:
-        BROWSER = Browser()
-    else:
-        #BROWSER.kill_all()
-        print()
+# def getFullMatchGG(obj, mid):
+#     global BROWSER
+#     if BROWSER is None:
+#         BROWSER = Browser()
+#     elif BROWSER.driver is None:
+#         BROWSER = Browser()
+#     else:
+#         #BROWSER.kill_all()
+#         print()
         
-    b = BROWSER
-    driver = b.driver
-    driver.get("https://tracker.gg/")
-    if driver.title == "Just a moment...":
-        b.set_captcha_window()
-        b.wait_for_captcha()
-        b.set_tiny_window()
-    status = fetch_and_add_tracker(player=obj, browser=b, ign=None, kind="detailedmatch", mid=mid)
-    #url = build_tracker_url(mid=mid, kind="detailedmatch")
-    #data = b.fetch_get(url)
-    return status
+#     b = BROWSER
+#     driver = b.driver
+#     driver.get("https://tracker.gg/")
+#     if driver.title == "Just a moment...":
+#         b.set_captcha_window()
+#         b.wait_for_captcha()
+#         b.set_tiny_window()
+#     status = fetch_and_add_tracker(player=obj, browser=b, ign=None, kind="detailedmatch", mid=mid)
+#     #url = build_tracker_url(mid=mid, kind="detailedmatch")
+#     #data = b.fetch_get(url)
+#     return status
 
 def getRivalsDataFull(match: Match | list):
-    def parseJSSeason(js):
+    def parseJSSeason2(js):
         import chompjs
 
         match = re.search(r"\bvar\s+e\s*=\s*(?=\{)", js)
@@ -1231,12 +1235,12 @@ def getRivalsDataFull(match: Match | list):
         return chompjs.parse_js_object(js[match.end():])
 
 
-    def saveLatestSeasonData(d):
+    def saveLatestSeasonData2(d):
         path = os.path.join(config.local_marvel_tracker_path, "season.json")
         helpers.save_json(path=path, data=d)
 
 
-    def fetchLatestSeasonData():
+    def fetchLatestSeasonData2():
         try:
             js = b.fetch_get_js(
                 "https://rivalsdata.com/assets/ranks-BiAAcu_R.js"
@@ -1259,13 +1263,13 @@ def getRivalsDataFull(match: Match | list):
             return None
 
 
-    def parseSeasonJSON(data):
+    def parseSeasonJSON2(data):
         import time
 
         now = time.time()
+        next_id = None
 
         for season in reversed(data["seasons"]):
-
             starts_at = season.get("starts_at")
             ends_at = season.get("ends_at")
             name = season.get("name")
@@ -1275,30 +1279,31 @@ def getRivalsDataFull(match: Match | list):
 
             # Season hasn't started yet
             if now < starts_at:
+                next_id = season["id"]
                 continue
 
             # Season already ended
             if ends_at is not None and now >= ends_at:
-                continue
+                return season["id"] + 1, None
 
-            # Found current season, but metadata incomplete
-            if name is None:
-                return None
+            # Current season found, validate its name
+            valid = bool(name and name.strip().lower() != "null")
 
-            return season["id"]
+            return season["id"], valid
 
-        # No valid current season
-        return None
+        # No current or previous season found
+        return next_id, None
 
 
-    def handleCurrentSeason():
+    def handleCurrentSeason2():
         path = os.path.join(
             config.local_marvel_tracker_path,
             "season.json"
         )
 
         data = None
-
+        season = None
+        status = None
         # Attempt local cache first
         if os.path.exists(path):
             try:
@@ -1309,10 +1314,15 @@ def getRivalsDataFull(match: Match | list):
         # Validate cached data
         if data is not None:
             try:
-                season = parseSeasonJSON(data)
+                season, status = parseSeasonJSON(data)
 
                 if season is not None:
                     season2 = season
+                else:
+                    print("⚠️ No valid current season found in local data. Refetching")
+                    data = fetchLatestSeasonData()
+                    if data is not None:
+                        season, status = parseSeasonJSON(data)
 
             except (KeyError, TypeError, ValueError):
                 print("⚠️ Local season metadata invalid.")
@@ -1323,7 +1333,7 @@ def getRivalsDataFull(match: Match | list):
         if data is None:
             return None
         # Recalculate using refreshed data
-        season = parseSeasonJSON(data)
+        season, status = parseSeasonJSON(data)
 
         if season is None:
             raise RuntimeError(
@@ -1335,7 +1345,139 @@ def getRivalsDataFull(match: Match | list):
         
         return int(season2)
         
+    def parseJSSeason(js):
+        import re
+        import chompjs
 
+        match = re.search(r"\bvar\s+e\s*=\s*(?=\{)", js)
+
+        if not match:
+            raise ValueError("Could not find 'var e = {' in the JS file")
+
+        return chompjs.parse_js_object(js[match.end():])
+
+
+    def saveLatestSeasonData(d):
+        path = os.path.join(
+            config.local_marvel_tracker_path,
+            "season.json"
+        )
+
+        helpers.save_json(path=path, data=d)
+
+
+    def fetchLatestSeasonData():
+        # Fetch and parse only. Do not save anything yet.
+        js = b.fetch_get_js(
+            "https://rivalsdata.com/assets/ranks-BiAAcu_R.js"
+        )
+
+        if not isinstance(js, str) or not js.strip():
+            raise ValueError("Invalid or empty JS response.")
+
+        return parseJSSeason(js)
+
+
+    def parseSeasonJSON(data):
+        import time
+
+        now = time.time()
+        next_id = None
+
+        for season in reversed(data["seasons"]):
+            starts_at = season.get("starts_at")
+            ends_at = season.get("ends_at")
+            name = season.get("name")
+
+            if starts_at is None:
+                continue
+
+            # Season hasn't started yet
+            if now < starts_at:
+                next_id = season["id"]
+                continue
+
+            # Season already ended
+            if ends_at is not None and now >= ends_at:
+                return season["id"] + 1, None
+
+            # Current season found
+            valid = bool(name and name.strip().lower() != "null")
+
+            return season["id"], valid
+
+        return next_id, None
+
+
+    def handleCurrentSeason():
+        path = os.path.join(
+            config.local_marvel_tracker_path,
+            "season.json"
+        )
+
+        local_season = None
+        local_status = None
+
+        # Attempt to load and parse local cache
+        if os.path.exists(path):
+            try:
+                data = helpers.load_json(path=path)
+                local_season, local_status = parseSeasonJSON(data)
+
+                if local_season is not None:
+                    local_season = int(local_season)
+
+            except Exception as e:
+                print(f"⚠️ Invalid local season data: {e}")
+
+                local_season = None
+                local_status = None
+
+        # Local season is fully valid; no refresh necessary
+        if local_season is not None and local_status is True:
+            return local_season
+
+        # Preserve the local ID, otherwise use config.season
+        fallback_season = (
+            local_season
+            if local_season is not None
+            else config.season
+        )
+
+        # Local metadata missing or incomplete
+        try:
+            print("⚠️ Refreshing season metadata...")
+
+            new_data = fetchLatestSeasonData()
+
+            new_season, new_status = parseSeasonJSON(new_data)
+
+            if new_season is None:
+                raise ValueError("No current season found in fetched data.")
+
+            if new_status is not True:
+                raise ValueError("Fetched season metadata is incomplete.")
+
+            new_season = int(new_season)
+
+            # Only save after successful parsing and validation
+            saveLatestSeasonData(new_data)
+
+            print("❗❗ Fetched and saved latest season data.")
+
+            return new_season
+
+        except Exception as e:
+            print(
+                "\033[1;31m"
+                f"\nERROR: Unable to update season metadata.\n"
+                f"Reason: {e}\n"
+                f"CHECK NEW SEASON DATA MANUALLY!\n"
+                f"Falling back to season ID: {fallback_season}\n"
+                "\033[0m"
+            )
+
+            return int(fallback_season)
     
     global BROWSER
         
@@ -1344,7 +1486,7 @@ def getRivalsDataFull(match: Match | list):
     driver = b.driver
     if bGetSite:
         driver.get(f"https://rivalsdata.com")
-        time.sleep(0.25)
+        time.sleep(0.05)
         if driver.title == "Just a moment...":
             b.set_captcha_window()
             b.wait_for_captcha()
@@ -1443,229 +1585,229 @@ def getRivalsDataHeroes(match: Match | list):
 
         
         
-def getTrackerGG(match: Match | list, bDebug: bool = False, bFetchGGDebug: bool = False):
-    # ----------------------------
-    # Browser setup
-    # ----------------------------
-    #kill_selenium_chrome()
-    # brave_path = r"C:\Program Files\BraveSoftware\Brave-Browser\Application"
-    # chrome_path = r"C:\Program Files\Google\Chrome\Application"
+# def getTrackerGG(match: Match | list, bDebug: bool = False, bFetchGGDebug: bool = False):
+#     # ----------------------------
+#     # Browser setup
+#     # ----------------------------
+#     #kill_selenium_chrome()
+#     # brave_path = r"C:\Program Files\BraveSoftware\Brave-Browser\Application"
+#     # chrome_path = r"C:\Program Files\Google\Chrome\Application"
 
 
 
-    # # ---- BRAVE BROWSER DETECTION ----
+#     # # ---- BRAVE BROWSER DETECTION ----
 
-    # if os.path.exists(brave_path):
-    #     bBraveBrowser = True
-    #     data_dir = config.brave_data_dir
-    #     browser_path = r"C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe"
-    #     kill_brave_selenium_instances()
-    #     brave_major = get_installed_brave_major_version(default=147)
-    #{"errors":[{"code":"CollectorResultStatus::Private","message":"The stat collector returned the following status code: Private","data":{}}]}
+#     # if os.path.exists(brave_path):
+#     #     bBraveBrowser = True
+#     #     data_dir = config.brave_data_dir
+#     #     browser_path = r"C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe"
+#     #     kill_brave_selenium_instances()
+#     #     brave_major = get_installed_brave_major_version(default=147)
+#     #{"errors":[{"code":"CollectorResultStatus::Private","message":"The stat collector returned the following status code: Private","data":{}}]}
     
     
 
 
-    # Added only because the requested source excerpt ends here.
+#     # Added only because the requested source excerpt ends here.
 
-    global BROWSER
+#     global BROWSER
     
-    if not bDebug or bFetchGGDebug:
-        if BROWSER is None:
-            BROWSER = Browser()
-        elif BROWSER.driver is None:
-            BROWSER = Browser()
-        else:
-            #BROWSER.kill_all()
-            print()
+#     if not bDebug or bFetchGGDebug:
+#         if BROWSER is None:
+#             BROWSER = Browser()
+#         elif BROWSER.driver is None:
+#             BROWSER = Browser()
+#         else:
+#             #BROWSER.kill_all()
+#             print()
         
-        b = BROWSER
-        driver = b.driver
-        driver.get("https://tracker.gg/")
-        if driver.title == "Just a moment...":
-            b.set_captcha_window()
-            b.wait_for_captcha()
-            b.set_tiny_window()
-        players = match.players
+#         b = BROWSER
+#         driver = b.driver
+#         driver.get("https://tracker.gg/")
+#         if driver.title == "Just a moment...":
+#             b.set_captcha_window()
+#             b.wait_for_captcha()
+#             b.set_tiny_window()
+#         players = match.players
 
-        data = b.fetch_get("https://api.tracker.gg/api/v2/marvel-rivals/standard/homepage?v=5")
-        current_season, season_api = parseCurrentSeason(data)
+#         data = b.fetch_get("https://api.tracker.gg/api/v2/marvel-rivals/standard/homepage?v=5")
+#         current_season, season_api = parseCurrentSeason(data)
 
-        if season_api > config.season:
-            print(f"Tracker.gg has a newer season ({season_api}) than the configured season ({config.season}). Updating config.season to {season_api}.")
-            config.save_season(season_api)
-    else:
-        b = None
-        players = match.players
+#         if season_api > config.season:
+#             print(f"Tracker.gg has a newer season ({season_api}) than the configured season ({config.season}). Updating config.season to {season_api}.")
+#             config.save_season(season_api)
+#     else:
+#         b = None
+#         players = match.players
 
-    for player in players:
-        if "*" in player.Name:
-            #player.bPrivate = True
-            player.bHeroes = False
-            player.bProfile = False
-            player.bMatchHistory = False
-            player.bPrivate = True
-            continue
-
-        
-        
-        ign = safe_ign(player.Name)
-        # if bFullDebug:
-        #     path = os.path.join(config.FullDebug_dir, f"players.txt")
-        #     helpers.save_list(path=path, items=players)
+#     for player in players:
+#         if "*" in player.Name:
+#             #player.bPrivate = True
+#             player.bHeroes = False
+#             player.bProfile = False
+#             player.bMatchHistory = False
+#             player.bPrivate = True
+#             continue
 
         
-        if bDebug:
-            if bFetchGGDebug:
-                pass
-            else:
-                doDebug(player, ign)
-                continue
-        print(f"🔍 \033[1m - {player.Name}\033[0m")
-        #fetch_and_add_tracker(player, b, ign, "summary")
-
-        profile_status = fetch_and_add_tracker(player, b, ign, "profile",season=config.season - 1)
-
-        if profile_status == "Success":
-            matches_played = player.seasonal_overview.matches_played
-            player.bProfile = True
-            # if matches_played and matches_played < 50:
-            #     status = fetch_and_add_tracker(
-            #         player,
-            #         b,
-            #         ign,
-            #         "profile",
-            #         season=config.season - 1,
-            #         label="Previous Season Profile",
-            #     )
-        elif profile_status == "Error":
-            # If the current-season profile fails, try the previous season once.
-            status = fetch_and_add_tracker(
-                player,
-                b,
-                ign,
-                "profile",
-                season=config.season - 2,
-                label="Previous Season Profile",
-            )
-            player.bProfile = True if status == "Success" else False
-
-        elif profile_status == "Private":
-            player.bPrivate = True
-
-        status = fetch_and_add_tracker(
-            player,
-            b,
-            ign,
-            "matches",
-            label="Match History",
-        )
-        player.bMatchHistory = True if status == "Success" else False
-
-        # time_pl = 0
-        # time_pl2 = 0
-        # for hero in player.Heroes:
-        #     obj = player.Heroes.get(hero, None)
-        #     if obj:
-        #         time_pl += obj.Stats.time_played / 60
-        #         time_pl2 += obj.RivalsDataStats.time_played if obj.bRivalsHeroes else 0
-        #         time_per = obj.Stats.time_played/ 60 / obj.Stats.matches_played if obj.Stats.matches_played > 0 else 0
-        #         time_per2 = obj.RivalsDataStats.time_played / obj.RivalsDataStats.matches_played if obj.RivalsDataStats.matches_played > 0 else 0
-        #         print(f"\t⏱️ {obj.Name}: {obj.Stats.time_played / 60} minutes played ({time_per:.2f} minutes per match) - Matches Played: {obj.Stats.matches_played}")
-        #         print(f"\t⏱️ {obj.Name}: {obj.RivalsDataStats.time_played} minutes played ({time_per2:.2f} minutes per match) - Matches Played: {obj.RivalsDataStats.matches_played}")
         
-        # print(f"\t⏱️ Total Time Played ALL HEROES: {time_pl}")
-        # print(f"\t⏱️ Total Time Played ALL HEROES: {player.seasonal_overview.time_played} minutes")
-        # print(f"\t⏱️ Total Time Played RivalsData: {time_pl2} minutes")
-        # if (
-        #         isinstance(player.Heroes, dict)
-        #         and all(
-        #             hasattr(hero, "Stats")
-        #             and hasattr(hero.Stats, "matches_played")
-        #             and hero.Stats.matches_played is not None
-        #             for hero in player.Heroes.values()
-        #         )
-        #     ):
-        #         player.Heroes = dict(
-        #             sorted(
-        #                 player.Heroes.items(),
-        #                 key=lambda item: item[1].Stats.matches_played,
-        #                 reverse=True
-        #             )
-        #         )
+#         ign = safe_ign(player.Name)
+#         # if bFullDebug:
+#         #     path = os.path.join(config.FullDebug_dir, f"players.txt")
+#         #     helpers.save_list(path=path, items=players)
 
-
-        # url = build_tracker_url(ign=ign, kind="matches")
-        # try:
-        #     data = b.fetch_get(url)
-        #     bSuccess = check_isPrivate(data)
-        #     print(f"\t✅ \033[1m Match History\033[0m fetched successfully.") if bSuccess else print(f"\t❌ \033[1m Match History\033[0m is private or not available.")
-        #     if bSuccess:
-        #         if bDebug:
-        #             helpers.save_json(path=os.path.join(config.script_dir, "debug", "_LiveDebug", f"{ign}_matches.json"), data=data)
-        #         player.add_matches(data)
         
-        #     url = build_tracker_url(ign=ign, kind="profile")
-        
-        #     data = b.fetch_get(url)
-        #     bSuccess = check_isPrivate(data)
-        #     print(f"\t✅ \033[1m Profile\033[0m fetched successfully.\n") if bSuccess else print(f"\t❌ \033[1m Profile\033[0m is private or not available.\n")
-        #     player.bPrivate = not bSuccess
-        #     if bSuccess:
-        #         if bDebug:
-        #             helpers.save_json(path=os.path.join(config.script_dir, "debug", "_LiveDebug", f"{ign}_profile.json"), data=data)
-        #         player.add_profile(data)
+#         if bDebug:
+#             if bFetchGGDebug:
+#                 pass
+#             else:
+#                 doDebug(player, ign)
+#                 continue
+#         print(f"🔍 \033[1m - {player.Name}\033[0m")
+#         #fetch_and_add_tracker(player, b, ign, "summary")
 
-        #     if player.seasonal_overview.matches_played and player.seasonal_overview.matches_played < 40:
-        #         url = build_tracker_url(ign=ign, kind="profile", season=config.season-1)
-        #         data = b.fetch_get(url)
-        #         bSuccess = check_isPrivate(data)
+#         profile_status = fetch_and_add_tracker(player, b, ign, "profile",season=config.season - 1)
+
+#         if profile_status == "Success":
+#             matches_played = player.seasonal_overview.matches_played
+#             player.bProfile = True
+#             # if matches_played and matches_played < 50:
+#             #     status = fetch_and_add_tracker(
+#             #         player,
+#             #         b,
+#             #         ign,
+#             #         "profile",
+#             #         season=config.season - 1,
+#             #         label="Previous Season Profile",
+#             #     )
+#         elif profile_status == "Error":
+#             # If the current-season profile fails, try the previous season once.
+#             status = fetch_and_add_tracker(
+#                 player,
+#                 b,
+#                 ign,
+#                 "profile",
+#                 season=config.season - 2,
+#                 label="Previous Season Profile",
+#             )
+#             player.bProfile = True if status == "Success" else False
+
+#         elif profile_status == "Private":
+#             player.bPrivate = True
+
+#         status = fetch_and_add_tracker(
+#             player,
+#             b,
+#             ign,
+#             "matches",
+#             label="Match History",
+#         )
+#         player.bMatchHistory = True if status == "Success" else False
+
+#         # time_pl = 0
+#         # time_pl2 = 0
+#         # for hero in player.Heroes:
+#         #     obj = player.Heroes.get(hero, None)
+#         #     if obj:
+#         #         time_pl += obj.Stats.time_played / 60
+#         #         time_pl2 += obj.RivalsDataStats.time_played if obj.bRivalsHeroes else 0
+#         #         time_per = obj.Stats.time_played/ 60 / obj.Stats.matches_played if obj.Stats.matches_played > 0 else 0
+#         #         time_per2 = obj.RivalsDataStats.time_played / obj.RivalsDataStats.matches_played if obj.RivalsDataStats.matches_played > 0 else 0
+#         #         print(f"\t⏱️ {obj.Name}: {obj.Stats.time_played / 60} minutes played ({time_per:.2f} minutes per match) - Matches Played: {obj.Stats.matches_played}")
+#         #         print(f"\t⏱️ {obj.Name}: {obj.RivalsDataStats.time_played} minutes played ({time_per2:.2f} minutes per match) - Matches Played: {obj.RivalsDataStats.matches_played}")
+        
+#         # print(f"\t⏱️ Total Time Played ALL HEROES: {time_pl}")
+#         # print(f"\t⏱️ Total Time Played ALL HEROES: {player.seasonal_overview.time_played} minutes")
+#         # print(f"\t⏱️ Total Time Played RivalsData: {time_pl2} minutes")
+#         # if (
+#         #         isinstance(player.Heroes, dict)
+#         #         and all(
+#         #             hasattr(hero, "Stats")
+#         #             and hasattr(hero.Stats, "matches_played")
+#         #             and hero.Stats.matches_played is not None
+#         #             for hero in player.Heroes.values()
+#         #         )
+#         #     ):
+#         #         player.Heroes = dict(
+#         #             sorted(
+#         #                 player.Heroes.items(),
+#         #                 key=lambda item: item[1].Stats.matches_played,
+#         #                 reverse=True
+#         #             )
+#         #         )
+
+
+#         # url = build_tracker_url(ign=ign, kind="matches")
+#         # try:
+#         #     data = b.fetch_get(url)
+#         #     bSuccess = check_isPrivate(data)
+#         #     print(f"\t✅ \033[1m Match History\033[0m fetched successfully.") if bSuccess else print(f"\t❌ \033[1m Match History\033[0m is private or not available.")
+#         #     if bSuccess:
+#         #         if bDebug:
+#         #             helpers.save_json(path=os.path.join(config.script_dir, "debug", "_LiveDebug", f"{ign}_matches.json"), data=data)
+#         #         player.add_matches(data)
+        
+#         #     url = build_tracker_url(ign=ign, kind="profile")
+        
+#         #     data = b.fetch_get(url)
+#         #     bSuccess = check_isPrivate(data)
+#         #     print(f"\t✅ \033[1m Profile\033[0m fetched successfully.\n") if bSuccess else print(f"\t❌ \033[1m Profile\033[0m is private or not available.\n")
+#         #     player.bPrivate = not bSuccess
+#         #     if bSuccess:
+#         #         if bDebug:
+#         #             helpers.save_json(path=os.path.join(config.script_dir, "debug", "_LiveDebug", f"{ign}_profile.json"), data=data)
+#         #         player.add_profile(data)
+
+#         #     if player.seasonal_overview.matches_played and player.seasonal_overview.matches_played < 40:
+#         #         url = build_tracker_url(ign=ign, kind="profile", season=config.season-1)
+#         #         data = b.fetch_get(url)
+#         #         bSuccess = check_isPrivate(data)
             
-        #         if bSuccess:
-        #             player.add_profile(data)
-        #             print(f"\t✅ \033[1m Previous Season Profile\033[0m fetched successfully.\n")
-        #     player.Heroes = dict(
-        #         sorted(
-        #             player.Heroes.items(),
-        #             key=lambda item: item[1].Stats.matches_played,
-        #             reverse=True
-        #         )
-        #     )
-        # except Exception as e:
-        #     print(e)
-    if not bDebug:
-        return
-        b.kill_all()
-        b.close()
-def main():
-        # Example usage
-    bDebug = True
-    live_data = config.livedebug if bDebug else getLive()
-    from RDMO import Match
-    match = Match(live_data)
-    getTrackerGG(match)
-    print()
-    MATCH_PLAYERS = []
-    for p in match.players:
-        if "*" in p.Name:
-            #print(f"Skipping {p.Name}: Private Account")
-            continue
-        MATCH_PLAYERS.append(p)
-    return MATCH_PLAYERS
-if __name__ == "__main__":
-    # Example usage
-    bDebug = True
-    live_data = config.livedebug if bDebug else getLive()
-    from RDMO import Match
-    match = Match(live_data)
-    getTrackerGG(match, bDebug)
-    print()
-    MATCH_PLAYERS = []
-    for p in match.players:
-        if "*" in p.Name:
-            #print(f"Skipping {p.Name}: Private Account")
-            continue
-        MATCH_PLAYERS.append(p)
+#         #         if bSuccess:
+#         #             player.add_profile(data)
+#         #             print(f"\t✅ \033[1m Previous Season Profile\033[0m fetched successfully.\n")
+#         #     player.Heroes = dict(
+#         #         sorted(
+#         #             player.Heroes.items(),
+#         #             key=lambda item: item[1].Stats.matches_played,
+#         #             reverse=True
+#         #         )
+#         #     )
+#         # except Exception as e:
+#         #     print(e)
+#     if not bDebug:
+#         return
+#         b.kill_all()
+#         b.close()
+# def main():
+#         # Example usage
+#     bDebug = True
+#     live_data = config.livedebug if bDebug else getLive()
+#     from RDMO import Match
+#     match = Match(live_data)
+#     #getTrackerGG(match)
+#     print()
+#     MATCH_PLAYERS = []
+#     for p in match.players:
+#         if "*" in p.Name:
+#             #print(f"Skipping {p.Name}: Private Account")
+#             continue
+#         MATCH_PLAYERS.append(p)
+#     return MATCH_PLAYERS
+# if __name__ == "__main__":
+#     # Example usage
+#     bDebug = True
+#     live_data = config.livedebug if bDebug else getLive()
+#     from RDMO import Match
+#     match = Match(live_data)
+#     getTrackerGG(match, bDebug)
+#     print()
+#     MATCH_PLAYERS = []
+#     for p in match.players:
+#         if "*" in p.Name:
+#             #print(f"Skipping {p.Name}: Private Account")
+#             continue
+#         MATCH_PLAYERS.append(p)
 
     
         

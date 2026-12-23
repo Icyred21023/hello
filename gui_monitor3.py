@@ -2963,27 +2963,27 @@ class PlayerFrame:
             # lv10 = 7.5/2
             # lv5 = 2.5/2
             fps, sheet = get_mastery_fps(hero)
-            if lv > 55: #200:
+            if lv >= 55: #200:
                 return True, "gold_frame_shad_ai", 4, hero + str(sheet), "Champion",fps
-            elif lv > 50: #140:
+            elif lv >= 50: #140:
                 return True, "gold_frame_shad_ai", 3, hero + str(sheet), "Champion",fps
-            elif lv > 45: #100:    
+            elif lv >= 45: #100:    
                 return False, "gold_frame_shad_ai", 3, hero + "_l", "Guardian",fps
-            elif lv > 40: #100:    
+            elif lv >= 40: #100:    
                 return False, "gold_frame_shad_ai", 2, hero + "_l", "Elite",fps
-            elif lv > 35: #80:
+            elif lv >= 35: #80:
                 return False, "purple_frame_shad_ai4", 2, hero + "_l", "Warrior",fps
-            elif lv > 30: #55:
+            elif lv >= 30: #55:
                 return False, 'purple_frame_shad_ai4', 1, hero + "_l", "Colonel",fps
-            elif lv > 25: #35:
+            elif lv >= 25: #35:
                 return False, False, 1, hero + "_l", "Count",fps
-            elif lv > 20: #25:
+            elif lv >= 20: #25:
                 return False, False, False, hero + "_l", "Lord",fps
-            elif lv > 15: #15:
+            elif lv >= 15: #15:
                 return False, False, False, hero, "Centurion",fps
-            elif lv > 10: #7.5:
+            elif lv >= 10: #7.5:
                 return False, False, False, hero, "Captain",fps
-            elif lv > 5: #2.5:
+            elif lv >= 5: #2.5:
                 return False, False, False, hero, "Knight",fps  
             else:
                 return False, False, False, hero, "Agent",fps
