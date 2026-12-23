@@ -1302,6 +1302,7 @@ class PlayerFrame:
         # root frame for this player card (the "outer")
         self.outer = None
         self.monitor = monitor
+        self.tag = f"player_{player.Id}"
         # cached/derived data used by multiple sections
         self.ov = None
         self.roles = []
@@ -1353,7 +1354,7 @@ class PlayerFrame:
         #     )
         #self._build_history()
         #self._finishing_touches()
-        return self.outer
+        return self
 
     # ---------------------------
     # Small helpers
@@ -2038,17 +2039,17 @@ class PlayerFrame:
     def _build_outer(self):
         
         #self.superframe.createSuperFrameImage(img_key="Yellow Glow", x=self.x+214, y=self.y+745, anc="c") if self.len != 6 else None
-        self.superframe.createSuperFrameImage(img_key="heroframe2", x=self.x, y=self.y, anc="nw")
+        self.superframe.createSuperFrameImage(img_key="heroframe2", x=self.x, y=self.y, anc="nw" ,tags=self.tag)
         a = 1 if self.player.bProfile else 0
         a += 1 if self.player.bMatchHistory else 0
         a += 1 if self.player.bHeroes else 0
         if self.player.bPrivate:
             
-            self.superframe.createSuperFrameImage(img_key="private", x=self.x+51, y=self.y+399, anc="nw")
+            self.superframe.createSuperFrameImage(img_key="private", x=self.x+51, y=self.y+399, anc="nw", tags=self.tag)
 
 
         elif a == 3:
-            self.superframe.createSuperFrameImage(img_key="success", x=self.x+43, y=self.y+388, anc="nw")
+            self.superframe.createSuperFrameImage(img_key="success", x=self.x+43, y=self.y+388, anc="nw", tags=self.tag)
 
     
         
@@ -2067,29 +2068,29 @@ class PlayerFrame:
             set = 24
             
             # Games Played Top
-            self.superframe.createSuperFrameText(text=self.player.season_string_fetched, x=self.x+213, y=self.y+148, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 10, "bold", italic=False), fill="#FFEF0B")
-            self.superframe.createSuperFrameText(text="MATCHES", x=x+324, y=y-38, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 10, "normal", italic=False), fill="#8685B6")
+            self.superframe.createSuperFrameText(text=self.player.season_string_fetched, x=self.x+213, y=self.y+148, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 10, "bold", italic=False), fill="#FFEF0B", tags=self.tag)
+            self.superframe.createSuperFrameText(text="MATCHES", x=x+324, y=y-38, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 10, "normal", italic=False), fill="#8685B6", tags=self.tag)
             
-            self.superframe.createSuperFrameText(text=str(round(r.matches_played,1)), x=x+300, y=y-38, anchor="e", font=fonttk("Refrigerator Deluxe ExtraBold", 14, "bold", italic=False), fill="#CDCEEB")
+            self.superframe.createSuperFrameText(text=str(round(r.matches_played,1)), x=x+300, y=y-38, anchor="e", font=fonttk("Refrigerator Deluxe ExtraBold", 14, "bold", italic=False), fill="#CDCEEB", tags=self.tag)
             
             # OV Stat Values
             
             
             fg = self._get_foreground_color(label = "Win %", value=r.matches_win_pct)
-            self.superframe.createSuperFrameText(text=r.matches_win_pct, x=x, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg)
+            self.superframe.createSuperFrameText(text=r.matches_win_pct, x=x, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg, tags=self.tag)
             fg = self._get_foreground_color(label = "Kd", value=r.kd_ratio)
-            self.superframe.createSuperFrameText(text=str(round(r.kd_ratio,2)), x=x+98, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg)
+            self.superframe.createSuperFrameText(text=str(round(r.kd_ratio,2)), x=x+98, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg, tags=self.tag)
             fg = self._get_foreground_color(label = "Mvp %", value=r.total_mvp_pct)
-            self.superframe.createSuperFrameText(text=r.total_mvp_pct, x=x+202, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg)
+            self.superframe.createSuperFrameText(text=r.total_mvp_pct, x=x+202, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg, tags=self.tag)
             
             
             # Ov Stat Labels
             
-            self.superframe.createSuperFrameText(text="WIN RATE", x=x-2, y=y+set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225")
+            self.superframe.createSuperFrameText(text="WIN RATE", x=x-2, y=y+set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225", tags=self.tag)
             
-            self.superframe.createSuperFrameText(text="KD RATIO", x=x+98, y=y + set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225")
+            self.superframe.createSuperFrameText(text="KD RATIO", x=x+98, y=y + set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225", tags=self.tag)
             
-            self.superframe.createSuperFrameText(text="MVP RATE", x=x+201, y=y + set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225")
+            self.superframe.createSuperFrameText(text="MVP RATE", x=x+201, y=y + set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225", tags=self.tag)
             la = "Placement" if self.player.avg_placement else "Kda"
             fg_val = self.player.avg_placement if self.player.avg_placement else r.kda_ratio
             val = str(round(self.player.avg_placement,2)) if self.player.avg_placement else str(round(r.kda_ratio,2))
@@ -2097,8 +2098,8 @@ class PlayerFrame:
             
                 
             fg = self._get_foreground_color(label = la, value=fg_val)
-            self.superframe.createSuperFrameText(text=val, x=x+301, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg)
-            self.superframe.createSuperFrameText(text=text, x=x+300, y=y + set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225")
+            self.superframe.createSuperFrameText(text=val, x=x+301, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg, tags=self.tag)
+            self.superframe.createSuperFrameText(text=text, x=x+300, y=y + set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225", tags=self.tag)
         else:
             p = self.player.seasonal_overview
             if not p:
@@ -2115,17 +2116,17 @@ class PlayerFrame:
                     set = 24
                     
                     # Games Played Top
-                    self.superframe.createSuperFrameText(text=self.player.seasons_string, x=x+213, y=y-38, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 14, "normal", italic=False), fill="#8685B6")
-                    self.superframe.createSuperFrameText(text="MATCHES", x=x+324, y=y-38, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 10, "normal", italic=False), fill="#8685B6")
+                    self.superframe.createSuperFrameText(text=self.player.seasons_string, x=x+213, y=y-38, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 14, "normal", italic=False), fill="#8685B6", tags=self.tag)
+                    self.superframe.createSuperFrameText(text="MATCHES", x=x+324, y=y-38, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 10, "normal", italic=False), fill="#8685B6", tags=self.tag)
                     #self.superframe.createSuperFrameText(text="PRIVATE", x=x+150, y=y-38, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 14, "normal", italic=True), fill="#9ec9fe")
-                    self.superframe.createSuperFrameText(text=str(round(self.player.OVMatches,1)), x=x+300, y=y-38, anchor="e", font=fonttk("Refrigerator Deluxe ExtraBold", 14, "bold", italic=False), fill="#CDCEEB")
+                    self.superframe.createSuperFrameText(text=str(round(self.player.OVMatches,1)), x=x+300, y=y-38, anchor="e", font=fonttk("Refrigerator Deluxe ExtraBold", 14, "bold", italic=False), fill="#CDCEEB", tags=self.tag)
                     
                     # OV Stat Values
                     
                     
                     fg = self._get_foreground_color(label = "Win %", value=self.player.OVWinRate)
-                    self.superframe.createSuperFrameText(text=self.player.OVWinRate, x=x, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg)
-                    self.superframe.createSuperFrameText(text="WIN RATE", x=x-2, y=y+set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225")
+                    self.superframe.createSuperFrameText(text=self.player.OVWinRate, x=x, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg, tags=self.tag)
+                    self.superframe.createSuperFrameText(text="WIN RATE", x=x-2, y=y+set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225", tags=self.tag)
                     return
 
             offx = 64
@@ -2135,32 +2136,32 @@ class PlayerFrame:
             set = 24
             
             # Games Played Top
-            self.superframe.createSuperFrameText(text=self.player.seasons_string, x=self.x+213, y=self.y+148, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 10, "bold", italic=False), fill="#8685B6")
-            self.superframe.createSuperFrameText(text="MATCHES", x=x+324, y=y-38, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 10, "normal", italic=False), fill="#8685B6")
+            self.superframe.createSuperFrameText(text=self.player.seasons_string, x=self.x+213, y=self.y+148, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 10, "bold", italic=False), fill="#8685B6", tags=self.tag)
+            self.superframe.createSuperFrameText(text="MATCHES", x=x+324, y=y-38, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 10, "normal", italic=False), fill="#8685B6", tags=self.tag)
             
-            self.superframe.createSuperFrameText(text=str(round(p.matches_played,1)), x=x+300, y=y-38, anchor="e", font=fonttk("Refrigerator Deluxe ExtraBold", 14, "bold", italic=False), fill="#CDCEEB")
+            self.superframe.createSuperFrameText(text=str(round(p.matches_played,1)), x=x+300, y=y-38, anchor="e", font=fonttk("Refrigerator Deluxe ExtraBold", 14, "bold", italic=False), fill="#CDCEEB", tags=self.tag)
             
             # OV Stat Values
             
             
             fg = self._get_foreground_color(label = "Win %", value=p.win_pct)
-            self.superframe.createSuperFrameText(text=p.win_pct, x=x, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg)
+            self.superframe.createSuperFrameText(text=p.win_pct, x=x, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg, tags=self.tag)
             fg = self._get_foreground_color(label = "Kd", value=p.kd_ratio)
-            self.superframe.createSuperFrameText(text=str(round(p.kd_ratio,2)), x=x+98, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg)
+            self.superframe.createSuperFrameText(text=str(round(p.kd_ratio,2)), x=x+98, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg, tags=self.tag)
             fg = self._get_foreground_color(label = "Mvp %", value=p.mvp_pct)
-            self.superframe.createSuperFrameText(text=p.mvp_pct, x=x+202, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg)
+            self.superframe.createSuperFrameText(text=p.mvp_pct, x=x+202, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg, tags=self.tag)
             fg = self._get_foreground_color(label = "Kda", value=p.kda_ratio)
-            self.superframe.createSuperFrameText(text=str(round(p.kda_ratio,2)), x=x+301, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg)
+            self.superframe.createSuperFrameText(text=str(round(p.kda_ratio,2)), x=x+301, y=y, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 20, "bold", italic=False), fill=fg, tags=self.tag)
             
             # Ov Stat Labels
             
-            self.superframe.createSuperFrameText(text="WIN RATE", x=x-2, y=y+set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225")
+            self.superframe.createSuperFrameText(text="WIN RATE", x=x-2, y=y+set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225", tags=self.tag)
             
-            self.superframe.createSuperFrameText(text="KD RATIO", x=x+98, y=y + set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225")
+            self.superframe.createSuperFrameText(text="KD RATIO", x=x+98, y=y + set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225", tags=self.tag)
             
-            self.superframe.createSuperFrameText(text="MVP RATE", x=x+201, y=y + set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225")
+            self.superframe.createSuperFrameText(text="MVP RATE", x=x+201, y=y + set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225", tags=self.tag)
             
-            self.superframe.createSuperFrameText(text="KDA RATIO", x=x+300, y=y + set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225")
+            self.superframe.createSuperFrameText(text="KDA RATIO", x=x+300, y=y + set, anchor="c", font=fonttk("Refrigerator Deluxe", 9, "bold", italic=False), fill="#121225", tags=self.tag)
 
             
 
@@ -2172,13 +2173,13 @@ class PlayerFrame:
         if self.player.bDiscoveredIdentity or self.player.bDiscoveredIdentity_Db:
             img_name = "discovered" if self.player.bDiscoveredIdentity else "discovered_db"
             f = "#60FF72" if self.player.bDiscoveredIdentity_Db else "#77c4ff"
-            self.superframe.createSuperFrameImage(img_key=img_name, x=self.x + 171, y=self.y + 82, anc="ne")
-            self.superframe.createSuperFrameText(text=self.player.StarName, x=self.x + 165, y=self.y + 110, anchor="w", font=fonttk("Refrigerator Deluxe", 22, "bold", italic=False), fill=f)
+            self.superframe.createSuperFrameImage(img_key=img_name, x=self.x + 171, y=self.y + 82, anc="ne", tags=self.tag)
+            self.superframe.createSuperFrameText(text=self.player.StarName, x=self.x + 165, y=self.y + 110, anchor="w", font=fonttk("Refrigerator Deluxe", 22, "bold", italic=False), fill=f, tags=self.tag)
             #name_fg = "#5effe3"
         icon_string = "item_nameplate_" +self.player.Icon
-        result = self.superframe.createSuperFrameImage(img_key=icon_string, x=self.x + 69, y=self.y + 71, anc="c")
+        result = self.superframe.createSuperFrameImage(img_key=icon_string, x=self.x + 69, y=self.y + 71, anc="c", tags=self.tag)
         if not result:
-            self.superframe.createSuperFrameImage(img_key="item_nameplate_30000001", x=self.x + 69, y=self.y + 71, anc="c")
+            self.superframe.createSuperFrameImage(img_key="item_nameplate_30000001", x=self.x + 69, y=self.y + 71, anc="c", tags=self.tag)
         ranktuple = self.player.lifetimePeakRanked
         if ranktuple is None:
 
@@ -2189,10 +2190,10 @@ class PlayerFrame:
                 ranktuple = self.player.RivalsDataRankedInfo
                 rank, shortrank, rankseason, color = ranktuple
         if rank:
-            self.superframe.createSuperFrameImage(img_key=rank, x=self.x + 312, y=self.y + 13, anc="nw")
+            self.superframe.createSuperFrameImage(img_key=rank, x=self.x + 312, y=self.y + 13, anc="nw", tags=self.tag)
             if shortrank:
-                self.superframe.createSuperFrameText(text=shortrank, x=self.x + 375, y=self.y + 113, anchor="w", font=fonttk("Saira SemiCondensed Medium", 12, "normal", italic=False), fill=color)
-                self.superframe.createSuperFrameText(text=self.player.seasons_string, x=self.x + 361, y=self.y + 113, anchor="e", font=fonttk("Saira SemiCondensed Medium", 12, "normal", italic=False), fill="#a592e2")
+                self.superframe.createSuperFrameText(text=shortrank, x=self.x + 375, y=self.y + 113, anchor="w", font=fonttk("Saira SemiCondensed Medium", 12, "normal", italic=False), fill=color, tags=self.tag)
+                self.superframe.createSuperFrameText(text=self.player.seasons_string, x=self.x + 361, y=self.y + 113, anchor="e", font=fonttk("Saira SemiCondensed Medium", 12, "normal", italic=False), fill="#a592e2", tags=self.tag)
         
 
         if 6 <= len(self.player.Name) <= 10:
@@ -2203,7 +2204,7 @@ class PlayerFrame:
             font_size = 24
         else:
             font_size = 30
-        name_text = self.superframe.createSuperFrameText(text=self.player.Name[:14], x=self.x + 120, y=self.y + 70, anchor="w", font=fonttk("Refrigerator Deluxe ExtraBold", font_size, "bold", italic=False), fill=name_fg)
+        name_text = self.superframe.createSuperFrameText(text=self.player.Name[:14], x=self.x + 120, y=self.y + 70, anchor="w", font=fonttk("Refrigerator Deluxe ExtraBold", font_size, "bold", italic=False), fill=name_fg, tags=self.tag)
         east_coordinates = self.superframe.getBboxByAnchor(name_text, anchor="e")
         ex, ey = east_coordinates
         #x=self.x + 120, y=self.y + 30
@@ -2215,6 +2216,7 @@ class PlayerFrame:
                 x=ex , # self.x not added. Bbox return has global coordinates
                 y=ey+10, # self.y not added. Bbox return has global coordinates
                 anc="w",
+                 tags=self.tag
                 #interp= Image.Resampling.LANCZOS,
                 #size=(50,50))
             )
@@ -2288,18 +2290,18 @@ class PlayerFrame:
         y_extra = 5
         x_xtra = 2
         name2x = name1x -22
-        self.superframe.createSuperFrameImage(img_key=hero1.Name + "_icon3", x=self.x + 90 + x_xtra, y=self.y + 349 + y_extra, anc="se")
-        self.superframe.createSuperFrameImage(img_key=hero1.Role + "_S", x=self.x + 20+offset+rolex_offset + x_xtra, y=self.y + 276+roley_offset + y_extra, anc="c",size=(18,18))
-        self.superframe.createSuperFrameText(text=hero1.Role.upper(), x=self.x + 29+offset+rolex_offset + x_xtra, y=self.y + 277+roley_offset + y_extra, anchor="w", font=fonttk(ft0, 10, "normal", italic=True), fill="#9AA4DB")
+        self.superframe.createSuperFrameImage(img_key=hero1.Name + "_icon3", x=self.x + 90 + x_xtra, y=self.y + 349 + y_extra, anc="se", tags=self.tag)
+        self.superframe.createSuperFrameImage(img_key=hero1.Role + "_S", x=self.x + 20+offset+rolex_offset + x_xtra, y=self.y + 276+roley_offset + y_extra, anc="c",size=(18,18), tags=self.tag)
+        self.superframe.createSuperFrameText(text=hero1.Role.upper(), x=self.x + 29+offset+rolex_offset + x_xtra, y=self.y + 277+roley_offset + y_extra, anchor="w", font=fonttk(ft0, 10, "normal", italic=True), fill="#9AA4DB", tags=self.tag)
         
-        self.superframe.createSuperFrameText(text=name1.upper(), x=self.x + 12+offset + name1x+ x_xtra, y=self.y + 293+3 + name1y + y_extra, anchor="w", font=fonttk(ft, 27, "bold", italic=True), fill="#CACFE4")
-        self.superframe.createSuperFrameText(text=name2.upper(), x=self.x + 27+offset + name2x + x_xtra, y=self.y + 316+3+ name1y+6 + y_extra, anchor="w", font=fonttk(ft, 27, "bold", italic=True), fill="#CACFE4")
-        self.superframe.createSuperFrameImage(img_key=prestige_name, x=self.x + prestige[0], y=self.y + prestige[1], anc="nw")
+        self.superframe.createSuperFrameText(text=name1.upper(), x=self.x + 12+offset + name1x+ x_xtra, y=self.y + 293+3 + name1y + y_extra, anchor="w", font=fonttk(ft, 27, "bold", italic=True), fill="#CACFE4", tags=self.tag)
+        self.superframe.createSuperFrameText(text=name2.upper(), x=self.x + 27+offset + name2x + x_xtra, y=self.y + 316+3+ name1y+6 + y_extra, anchor="w", font=fonttk(ft, 27, "bold", italic=True), fill="#CACFE4", tags=self.tag)
+        self.superframe.createSuperFrameImage(img_key=prestige_name, x=self.x + prestige[0], y=self.y + prestige[1], anc="nw", tags=self.tag)
         
         for coord in highlight_coord:
             x = coord[0] + self.x
             y = coord[1] + self.y
-            self.superframe.createSuperFrameImage(img_key="highlight_upper", x=x, y=y, anc="nw")
+            self.superframe.createSuperFrameImage(img_key="highlight_upper", x=x, y=y, anc="nw", tags=self.tag)
         
         
         for hero in heroes:
@@ -2330,7 +2332,7 @@ class PlayerFrame:
                                         image_key=heroname,  # Passed directly to image_loader()
                                         x=x if not bAnimated else animx,
                                         y=y if not bAnimated else animy,
-                                        
+                                        tags=self.tag,
                                         anchor="nw",
                                         bAnimated=bAnimated,
                                         fps=fps,
@@ -2341,7 +2343,7 @@ class PlayerFrame:
             coord = highlight_coord[idx]
             hx = coord[0] + self.x
             hy = coord[1] + self.y
-            self.superframe.createSuperFrameImage(img_key="highlight_lower", x=hx, y=hy, anc="nw")
+            self.superframe.createSuperFrameImage(img_key="highlight_lower", x=hx, y=hy, anc="nw", tags=self.tag)
             if frame:
                 a, b = frame_offset[idx]
                 q = a + self.x
@@ -2351,7 +2353,7 @@ class PlayerFrame:
                 
                 self.frame_animation = HeroImager(
                         master=self.superframe,
-                        
+                        tags=self.tag,
                         image_key=fkey,
                         bAnimated=True,
                         individual_frames=True,
@@ -2365,7 +2367,7 @@ class PlayerFrame:
             if badge:
                 x += badge_offset[0]+93-3
                 y += badge_offset[1]+5-18
-                self.superframe.createSuperFrameImage(img_key=f"badge_{str(badge)}", x=x, y=y, size=(46, 46), anc="c")
+                self.superframe.createSuperFrameImage(img_key=f"badge_{str(badge)}", x=x, y=y, size=(46, 46), anc="c", tags=self.tag)
 
             if fkey == "Golden":
                     
@@ -2443,28 +2445,28 @@ class PlayerFrame:
                 rankx, ranky = rank_position[idx-1]
                 rankx += self.x
                 ranky += self.y
-                self.superframe.createSuperFrameImage(img_key="topbanner4", x=rankx, y=ranky, anc="c")
-                self.superframe.createSuperFrameText(text=f"#{str(rank)}", x=rankx-2, y=ranky-2, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 16, "bold", italic=False), fill="#ffef38")
+                self.superframe.createSuperFrameImage(img_key="topbanner4", x=rankx, y=ranky, anc="c", tags=self.tag)
+                self.superframe.createSuperFrameText(text=f"#{str(rank)}", x=rankx-2, y=ranky-2, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 16, "bold", italic=False), fill="#ffef38", tags=self.tag)
 
-            self.superframe.createSuperFrameText(text="WIN%", x=x2, y=ya-adjust, anchor="c", font=fonttk("Refrigerator Deluxe", 10, "bold", italic=False), fill="#121225")
-            self.superframe.createSuperFrameImage(img_key="winrate3", x=x2, y=yb-1, anc="c")#, size=(25, 24))
+            self.superframe.createSuperFrameText(text="WIN%", x=x2, y=ya-adjust, anchor="c", font=fonttk("Refrigerator Deluxe", 10, "bold", italic=False), fill="#121225", tags=self.tag)
+            self.superframe.createSuperFrameImage(img_key="winrate3", x=x2, y=yb-1, anc="c", tags=self.tag)#, size=(25, 24))
             
-            self.superframe.createSuperFrameText(text="KD", x=x3, y=ya-adjust, anchor="c", font=fonttk("Refrigerator Deluxe", 10, "bold", italic=False), fill="#121225")
+            self.superframe.createSuperFrameText(text="KD", x=x3, y=ya-adjust, anchor="c", font=fonttk("Refrigerator Deluxe", 10, "bold", italic=False), fill="#121225", tags=self.tag)
 
-            self.superframe.createSuperFrameImage(img_key="kd3", x=x3, y=yb + ykd-1, anc="c")#, size=(34, 34))
+            self.superframe.createSuperFrameImage(img_key="kd3", x=x3, y=yb + ykd-1, anc="c", tags=self.tag)#, size=(34, 34))
             
-            self.superframe.createSuperFrameText(text="MVP%", x=x4, y=ya-adjust, anchor="c", font=fonttk("Refrigerator Deluxe", 10, "bold", italic=False), fill="#121225")
-            self.superframe.createSuperFrameImage(img_key="mvp3", x=x4 + xmvp, y=yb-1, anc="c")#, size=(41, 17))
+            self.superframe.createSuperFrameText(text="MVP%", x=x4, y=ya-adjust, anchor="c", font=fonttk("Refrigerator Deluxe", 10, "bold", italic=False), fill="#121225", tags=self.tag)
+            self.superframe.createSuperFrameImage(img_key="mvp3", x=x4 + xmvp, y=yb-1, anc="c", tags=self.tag)#, size=(41, 17))
             
-            self.superframe.createSuperFrameText(text="MATCHES", x=x1, y=ya-adjust, anchor="c", font=fonttk("Refrigerator Deluxe", 10, "bold", italic=False), fill="#121225")
+            self.superframe.createSuperFrameText(text="MATCHES", x=x1, y=ya-adjust, anchor="c", font=fonttk("Refrigerator Deluxe", 10, "bold", italic=False), fill="#121225", tags=self.tag)
 
-            self.superframe.createSuperFrameImage(img_key="matches2", x=x1, y=yb+1, anc="c")#, size =(22,22))
+            self.superframe.createSuperFrameImage(img_key="matches2", x=x1, y=yb+1, anc="c", tags=self.tag)#, size =(22,22))
 
             if self.player.bHeroes:
                 ix, iy = btn_position[idx-1]
                 ix += self.x
                 iy += self.y
-                icon = self.superframe.createSuperFrameImage(img_key="hero_more", x=ix, y=iy, anc="nw")
+                icon = self.superframe.createSuperFrameImage(img_key="hero_more", x=ix, y=iy, anc="nw", tags=self.tag)
                 self.bind_hero_stats_popup_TOP3(icon, hero)
 
                 # canvas = self.superframe.Canvas
@@ -2480,15 +2482,15 @@ class PlayerFrame:
             # Stat Values
             set = 57
             fg = self._get_foreground_color(label = "Win %", value=win_pct)
-            self.superframe.createSuperFrameText(text=win_pct, x=x2, y=y+set, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 19, "bold", italic=False), fill=fg)
+            self.superframe.createSuperFrameText(text=win_pct, x=x2, y=y+set, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 19, "bold", italic=False), fill=fg, tags=self.tag)
             fg = self._get_foreground_color(label = "Kd", value=kd)
-            self.superframe.createSuperFrameText(text=str(round(kd,2)) if isinstance(kd, (int, float)) else kd, x=x3, y=y+set, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 19, "bold", italic=False), fill=fg)
+            self.superframe.createSuperFrameText(text=str(round(kd,2)) if isinstance(kd, (int, float)) else kd, x=x3, y=y+set, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 19, "bold", italic=False), fill=fg, tags=self.tag)
             
             fg = self._get_foreground_color(label = "Mvp %", value=mvp_pct)
-            self.superframe.createSuperFrameText(text=mvp_pct, x=x4, y=y+set, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 19, "bold", italic=False), fill=fg)
+            self.superframe.createSuperFrameText(text=mvp_pct, x=x4, y=y+set, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 19, "bold", italic=False), fill=fg, tags=self.tag)
             
             fg = self._get_foreground_color(label = "Matches", value=matches_played)
-            self.superframe.createSuperFrameText(text=str(round(matches_played,1)) if isinstance(matches_played, (int, float)) else matches_played, x=x1, y=y+set, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 19, "bold", italic=False), fill=fg)
+            self.superframe.createSuperFrameText(text=str(round(matches_played,1)) if isinstance(matches_played, (int, float)) else matches_played, x=x1, y=y+set, anchor="c", font=fonttk("Refrigerator Deluxe ExtraBold", 19, "bold", italic=False), fill=fg, tags=self.tag)
             
     def _build_match_history(self):
         
@@ -2517,7 +2519,7 @@ class PlayerFrame:
             fg = "#d66e86" if match.result == "loss" else "#8ceca4"
             t_fg = "#b34577" if match.result == "loss" else "#379d6c"
             
-            self.superframe.createSuperFrameImage(img_key=row_img, x=x, y=y , anc="nw")
+            self.superframe.createSuperFrameImage(img_key=row_img, x=x, y=y , anc="nw", tags=self.tag)
 
             stats1 = (168,1050)
             stats2 = (206,1050)
@@ -2534,7 +2536,7 @@ class PlayerFrame:
             mvp_str = None
             try:
                 rank_str = str(match.rank) + "_M"
-                self.superframe.createSuperFrameImage(img_key=rank_str, x=x+rank[0], y=y+rank[1] , anc="c")
+                self.superframe.createSuperFrameImage(img_key=rank_str, x=x+rank[0], y=y+rank[1] , anc="c", tags=self.tag)
             except AttributeError:
                 rank_str = None
             try:
@@ -2542,13 +2544,13 @@ class PlayerFrame:
                 if mvp_str is None:
                     mvp_str = "svp_m" if match.isSvp else None
                 if mvp_str is not None:
-                    self.superframe.createSuperFrameImage(img_key=mvp_str, x=x+mvp[0], y=y+mvp[1] , anc="sw") #size=(56,28))
+                    self.superframe.createSuperFrameImage(img_key=mvp_str, x=x+mvp[0], y=y+mvp[1] , anc="sw", tags=self.tag) #size=(56,28))
             except AttributeError:
                 rank_str = None
 
             if match.bIncomplete:
                 na = "download_w" if match.result == "win" else "download_l"
-                match.download_widget = self.superframe.createSuperFrameImage(img_key=na, x=x + 44, y=y+21 , anc="nw")
+                match.download_widget = self.superframe.createSuperFrameImage(img_key=na, x=x + 44, y=y+21 , anc="nw", tags=self.tag)
                 self.bind_dl(match.download_widget, match)
                 
 
@@ -2562,7 +2564,7 @@ class PlayerFrame:
                 h = hero
                 extra = None
                 
-                hero_icon = self.superframe.createSuperFrameImage(img_key=h+"_small", x=x+px, y=y+py , anc="sw",size=size)
+                hero_icon = self.superframe.createSuperFrameImage(img_key=h+"_small", x=x+px, y=y+py , anc="sw",size=size, tags=self.tag)
                 match.Hero_Icon = hero_icon
                 match.x = x+px
                 match.y = y+py
@@ -2583,7 +2585,7 @@ class PlayerFrame:
                 size = (25,30)
                 ind += 1
 
-            unk = self.superframe.createSuperFrameImage(img_key=h, x=x+px, y=y+py , anc="sw") if h == "Unknown_small" else None
+            unk = self.superframe.createSuperFrameImage(img_key=h, x=x+px, y=y+py , anc="sw", tags=self.tag) if h == "Unknown_small" else None
             if unk:
                 match.imagesRendered["hero_unknown"] = unk
             
@@ -2591,14 +2593,14 @@ class PlayerFrame:
 
             
             #self.superframe.createSuperFrameText(text=match.rank_delta if "-" in match.rank_delta else "+"+match.rank_delta, x=x+delta[0], y=y+delta[1], anchor="c", font=fonttk("Refrigerator Deluxe", 9, "normal", italic=False), fill= RANK_FG.get(match.rank.lower(), "#B1C7F7"))    
-            self.superframe.createSuperFrameText(text=match.timestamp, x=x+timestamp[0], y=y+timestamp[1], anchor="w", font=fonttk("Refrigerator Deluxe", 10, "normal", italic=False), fill=t_fg)
-            self.superframe.createSuperFrameText(text="+" + str(match.rank_delta) if match.result == "win" else str(match.rank_delta), x=x+32 if match.result != "win" else x+30, y=y+47, anchor="c", font=fonttk("Refrigerator Deluxe", 12, "normal", italic=False), fill=fg)
-            self.superframe.createSuperFrameImage(img_key="kills_m", x=x+k, y=y+19 , anc="c")
-            self.superframe.createSuperFrameImage(img_key="deaths_m", x=x+d, y=y+19 , anc="c")
-            self.superframe.createSuperFrameImage(img_key="assists_m", x=x+a, y=y+19 , anc="c")
-            self.superframe.createSuperFrameText(text=match.kills, x=x+k-1, y=y+46, anchor="c", font=fonttk("Refrigerator Deluxe", 16, "bold", italic=False), fill="#88ff78")
-            self.superframe.createSuperFrameText(text=match.deaths, x=x+d-1, y=y+46, anchor="c", font=fonttk("Refrigerator Deluxe", 16, "bold", italic=False), fill="#d96262")
-            self.superframe.createSuperFrameText(text=match.assists, x=x+a-1, y=y+46, anchor="c", font=fonttk("Refrigerator Deluxe", 16, "bold", italic=False), fill="#7ca5f1")
+            self.superframe.createSuperFrameText(text=match.timestamp, x=x+timestamp[0], y=y+timestamp[1], anchor="w", font=fonttk("Refrigerator Deluxe", 10, "normal", italic=False), fill=t_fg, tags=self.tag)
+            self.superframe.createSuperFrameText(text="+" + str(match.rank_delta) if match.result == "win" else str(match.rank_delta), x=x+32 if match.result != "win" else x+30, y=y+47, anchor="c", font=fonttk("Refrigerator Deluxe", 12, "normal", italic=False), fill=fg, tags=self.tag)
+            self.superframe.createSuperFrameImage(img_key="kills_m", x=x+k, y=y+19 , anc="c", tags=self.tag)
+            self.superframe.createSuperFrameImage(img_key="deaths_m", x=x+d, y=y+19 , anc="c", tags=self.tag)
+            self.superframe.createSuperFrameImage(img_key="assists_m", x=x+a, y=y+19 , anc="c", tags=self.tag)
+            self.superframe.createSuperFrameText(text=match.kills, x=x+k-1, y=y+46, anchor="c", font=fonttk("Refrigerator Deluxe", 16, "bold", italic=False), fill="#88ff78", tags=self.tag)
+            self.superframe.createSuperFrameText(text=match.deaths, x=x+d-1, y=y+46, anchor="c", font=fonttk("Refrigerator Deluxe", 16, "bold", italic=False), fill="#d96262", tags=self.tag    )
+            self.superframe.createSuperFrameText(text=match.assists, x=x+a-1, y=y+46, anchor="c", font=fonttk("Refrigerator Deluxe", 16, "bold", italic=False), fill="#7ca5f1", tags=self.tag)
 
             
 
@@ -2609,7 +2611,7 @@ class PlayerFrame:
                 break      
             
     def _build_role_usage(self):
-        self.superframe.createSuperFrameImage(img_key="RoleUsageSolo", x=self.x + 5, y=self.y + 984, anc="nw")
+        self.superframe.createSuperFrameImage(img_key="RoleUsageSolo", x=self.x + 5, y=self.y + 984, anc="nw", tags=self.tag)
 
         dps = self.player.Roles.get("Duelist", None)
         tank = self.player.Roles.get("Vanguard", None)
@@ -2626,20 +2628,20 @@ class PlayerFrame:
         img1, img2, img3 = self._get_pie_chart_images_2_5(dps, tank, heal)
         if img1 or img2 or img3:
             
-            self.superframe.createSuperFrameImage(img_key="RolePie", x=self.x + 5, y=self.y + 1013, anc="nw")
+            self.superframe.createSuperFrameImage(img_key="RolePie", x=self.x + 5, y=self.y + 1013, anc="nw", tags=self.tag)
             
         if img1:
             
-            self.superframe.createSuperFrameImage(img_key=img1, x=self.x + 107, y=self.y + 1149, anc="c")
+            self.superframe.createSuperFrameImage(img_key=img1, x=self.x + 107, y=self.y + 1149, anc="c", tags=self.tag)
         if img2:
-            self.superframe.createSuperFrameImage(img_key=img2, x=self.x + 107, y=self.y + 1149, anc="c")
+            self.superframe.createSuperFrameImage(img_key=img2, x=self.x + 107, y=self.y + 1149, anc="c", tags=self.tag)
         if img3:
-            self.superframe.createSuperFrameImage(img_key=img3, x=self.x + 107, y=self.y + 1149, anc="c")
+            self.superframe.createSuperFrameImage(img_key=img3, x=self.x + 107, y=self.y + 1149, anc="c", tags=self.tag)
         
 
         for x1, y1, x2, y2, label, value, color in text_iter:
-            self.superframe.createSuperFrameText(text=label, x=self.x + x1, y=self.y + y1, anchor="w", font=fonttk("Refrigerator Deluxe ExtraBold", 14, "bold", italic=True), fill="#cae1ff")
-            self.superframe.createSuperFrameText(text=value, x=self.x + x2, y=self.y + y2, anchor="w", font=fonttk("Refrigerator Deluxe Heavy", 28, "normal", italic=True), fill=color)
+            self.superframe.createSuperFrameText(text=label, x=self.x + x1, y=self.y + y1, anchor="w", font=fonttk("Refrigerator Deluxe ExtraBold", 14, "bold", italic=True), fill="#cae1ff", tags=self.tag)
+            self.superframe.createSuperFrameText(text=value, x=self.x + x2, y=self.y + y2, anchor="w", font=fonttk("Refrigerator Deluxe Heavy", 28, "normal", italic=True), fill=color, tags=self.tag)
 
 
         #self.player.Role.Usage = self.player.Role.Usage if hasattr(self.player.Role, "Usage") else 0
@@ -2706,7 +2708,7 @@ class PlayerFrame:
             if "Deadpool" in h:
                 h, extra = h.split(" ", 1)
                 h = "Deadpool"
-            hero_icon = self.superframe.createSuperFrameImage(img_key=h+"_small", x=px, y=py , anc="sw",size=size)
+            hero_icon = self.superframe.createSuperFrameImage(img_key=h+"_small", x=px, y=py , anc="sw",size=size, tags=self.tag)
             
 
             
@@ -3058,6 +3060,7 @@ class App:
         self._after_ids = set()
         # ---- ONE root for the life of the app ----
         self.root = create_root(self.base_dpi_scale)
+        self.PlayerFrames: dict[str, PlayerFrame] = {}
         self.root.title("Capture Names")
         #t = time.perf_counter()
         if not config.mobile_mode:
@@ -4328,9 +4331,12 @@ class App:
             # values are now true offsets from the SuperFrame's top-left corner.
             # Change either value here later to freely position each PlayerFrame.
             x, y = self.coordinates.get(str(p_count), {}).get(str(idx), (0, 44))
-            
             idx += 1
-            PlayerFrame(self.super_frame, player, x, y,qty,teams,self.monitor).build()
+            pf = PlayerFrame(self.super_frame, player, x, y,qty,teams,self.monitor )
+            pf.build()
+            self.PlayerFrames[player.Id] = pf
+            
+            
             #create_player_frame(player_slot, player)
         #print(f"Created player frames in {time.perf_counter() - t:.2f} seconds.")
         
@@ -4928,6 +4934,107 @@ class App:
     def refresh_live_match(self):
         if hasattr(self, "match"):
             self.match.refresh_live_match(self.path)
+
+    def refresh_gui(self, match: Match):
+        if match is None or match is not self.match:
+            return
+
+        if not any(p.bRefreshGUI for p in match.players):
+            return
+
+        players = [
+            p for p in match.players
+            if p.bDrawn or p.bRefreshGUI
+        ]
+
+        qty = len(players)
+
+        teams = {
+            team_id: f"team{i}"
+            for i, (team_id, count) in enumerate(
+                ((tid, count) for tid, count in Player.team_counts.items()
+                if count > 1),
+                start=1
+            )
+        }
+
+        for idx, player in enumerate(players, start=1):
+            x, y = self.coordinates[str(qty)][str(idx)]
+
+            pf: PlayerFrame = self.PlayerFrames.get(player.Id)
+
+            # Existing player — move only
+            if pf is not None:
+                dx = x - pf.x
+                dy = y - pf.y
+
+                if dx or dy:
+                    pf.superframe.Canvas.move(pf.tag, dx, dy)
+
+                    pf.x = x
+                    pf.y = y
+
+                pf.len = qty
+
+            # New player — render
+            elif player.bRefreshGUI:
+                pf = PlayerFrame(
+                    self.super_frame,
+                    player,
+                    x, y,
+                    qty,
+                    teams,
+                    self.monitor
+                )
+
+                pf.build()
+                self.PlayerFrames[player.Id] = pf
+
+                player.bDrawn = True
+    def refresh_gui2(self, match: Match):
+        if match is not self.match:
+            return
+
+        if not any(p.bRefreshGUI for p in match.players):
+            return
+        players = [
+            p for p in match.players
+            if p.bDrawn or p.bRefreshGUI
+        ]
+        p_count = len(players)
+        idx = 1
+        qty = len(players)
+        teams = {
+            team_id: f"team{i}"
+            for i, (team_id, count) in enumerate(
+                ((tid, count) for tid, count in Player.team_counts.items() if count > 1),
+                start=1
+            )
+        }
+        for player in players:
+            # Default placement preserves the old side-by-side layout, but the
+            # values are now true offsets from the SuperFrame's top-left corner.
+            # Change either value here later to freely position each PlayerFrame.
+            pf: PlayerFrame = None
+            x, y = self.coordinates.get(str(p_count), {}).get(str(idx), (0, 44))
+            idx += 1
+            if not player.bRefreshGUI:
+                pf = self.PlayerFrames.get(player.Id)
+                if pf:
+                    if x == pf.x and y == pf.y:
+                        continue
+                    else:
+                        
+                        pf.superframe.Canvas.move(pf.tag, x - pf.x, y - pf.y)
+                        pf.x = x
+                        pf.y = y
+                continue
+            else:
+            
+                pf = PlayerFrame(self.super_frame, player, x, y,qty,teams,self.monitor ).build()
+                self.PlayerFrames[player.Id] = pf
+
+
     def on_f8_pressed(self, tvar_value):
         MATCH_PLAYERS = []
         self.path = None
@@ -4969,13 +5076,16 @@ class App:
 
                 print(f"Selected team: {team}")
                 self.match = Match(li, enemy_team=team)
+                self.match.on_refresh = lambda m: self.root.after(
+                    0, self.refresh_gui, m
+                )
                 self.match.check_for_teammates()
                 tracker_trim.getRivalsDataFull(self.match)
                 #tracker_trim.getTrackerGG(MatchObject, bLiveDebug, bFetchGGDebug=True)
                 MATCH_PLAYERS = []
                 names = None
                 for p in self.match.players:
-                    if "*" in p.Name:
+                    if "***" in p.Name:
                         #print(f"Skipping {p.Name}: Private Account")
                         if p.bRivalsData:
                             if p.bRivalsProficiency or p.bRivalsHeroes or p.bRivalsTopHeroes:
@@ -4984,6 +5094,7 @@ class App:
                                 continue
                         else:
                             continue
+                    p.bDrawn = True
                     MATCH_PLAYERS.append(p)
                 #from tracker_trim import open_multiple_tracker_profiles
                 #open_multiple_tracker_profiles(MatchObject)
@@ -5025,13 +5136,16 @@ class App:
 
                     self.match: Match = None
                     self.match = Match(live_match_data, path=self.path)
+                    self.match.on_refresh = lambda m: self.root.after(
+                        0, self.refresh_gui, m
+                    )
                     self.match.check_for_teammates()
                     tracker_trim.getRivalsDataFull(self.match)
                     #tracker_trim.getTrackerGG(match)
                     MATCH_PLAYERS = []
                     names = None
                     for p in self.match.players:
-                        if "*" in p.Name:
+                        if "***" in p.Name:
                             #print(f"Skipping {p.Name}: Private Account")
                             if p.bRivalsData:
                                 if p.bRivalsProficiency or p.bRivalsHeroes or p.bRivalsTopHeroes:
@@ -5040,6 +5154,7 @@ class App:
                                     continue
                             else:
                                 continue
+                        p.bDrawn = True
                         MATCH_PLAYERS.append(p)
                     
                     #print(names)

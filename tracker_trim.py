@@ -1223,7 +1223,7 @@ def getFullMatchRivalsData(mid):
 #     #data = b.fetch_get(url)
 #     return status
 
-def getRivalsDataFull(match: Match | list):
+def getRivalsDataFull(match: Match | list, refresh=False):
     def parseJSSeason2(js):
         import chompjs
 
@@ -1493,7 +1493,7 @@ def getRivalsDataFull(match: Match | list):
             b.set_tiny_window()
 
     #time.sleep(2.5)
-    players = match.players
+    players = match.players if not refresh else match
 
     season_api = handleCurrentSeason()
 
@@ -1504,14 +1504,12 @@ def getRivalsDataFull(match: Match | list):
         print(f"Rivalsdata.com has a newer season ({season_api}) than the configured season ({config.season}). Updating config.season to {season_api}.")
         config.season = season_api
         config.save_season(season_api)
-    else:
-        
-        players = match.players
+    
 
     for player in players:
         icon = '❌'
         
-        if "*" in player.Name:
+        if "***" in player.Name:
             #player.bPrivate = True
             player.bHeroes = False
             player.bProfile = False

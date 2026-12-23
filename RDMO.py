@@ -1465,6 +1465,8 @@ FP = Fingerprint()
 class Player:
     team_counts = Counter()
     def __init__(self, data, bGG=False, bRefresh=False, id=None, bSameTeam=False):
+        self.bRefreshGUI = False
+        self.bDrawn = False
         self.SeasonAPI = config.season
         self.season_string_fetched = None
         self.Name = data.get("name", "Unknown")
@@ -2239,6 +2241,8 @@ class Match:
         if not data:
             raise ValueError("Match data is empty or None.")
             return None
+
+        self.on_refresh = None
         self.UserId = str(UID)
         self.Teammates = defaultdict(list)
         self.UserTeam = None
@@ -2290,7 +2294,7 @@ class Match:
 
         # Build enemy players
         self.players = [
-            Player(data, bRefresh=bRefresh, id=key)
+            Player(data, bRefresh=False, id=key)
             for key, data in players_data
             if data.get("side") == self.EnemyTeam
         ]
@@ -2345,9 +2349,11 @@ class Match:
     def refresh_live_match(self, path=None, note=None):
         #self.bDebug = True
         
-
+        if note is None:
+            self.path = path if path else None
         if self.path:
             self.path_2 = self.path.removesuffix(".json") + "_2.json"
+            self.bDebug = True
         
         if self.bDebug:
             live_match_data = helpers.load_json(self.path_2)
@@ -2404,9 +2410,12 @@ class Match:
             CachedTeams.add_lobbies(self.Parties)
             CachedTeams.save()
 
+            if self.on_refresh:
+                self.on_refresh(self)
+
 
     def find_fingerprint_full_matches(self, players: list[Player], live_match_data: list[Player]):
-        
+        l = []
         players_dict: dict[str, Player] = {
             p.Id: p for p in players
         }
@@ -2434,10 +2443,25 @@ class Match:
             player.Fingerprint = fresh_player.Fingerprint if fresh_player.Fingerprint is not None else player.Fingerprint
             player.Wins = fresh_player.Wins if fresh_player.Wins is not None else player.Wins
             player.Rank = fresh_player.Rank if fresh_player.Rank is not None else player.Rank
+            player.Heroes = fresh_player.Heroes if fresh_player.Heroes is not None else player.Heroes
+            player.Losses = fresh_player.Losses if fresh_player.Losses is not None else player.Losses
+            player.Wins = fresh_player.Wins if fresh_player.Wins is not None else player.Wins
+            player.bRivalsHeroes = fresh_player.bRivalsHeroes if fresh_player.bRivalsHeroes is not None else player.bRivalsHeroes
+            player.bRivalsTopHeroes = fresh_player.bRivalsTopHeroes if fresh_player.bRivalsTopHeroes is not None else player.bRivalsTopHeroes
+            player.bRivalsProficiency = fresh_player.bRivalsProficiency if fresh_player.bRivalsProficiency is not None else player.bRivalsProficiency
+            player.bPrivate = fresh_player.bPrivate if fresh_player.bPrivate is not None else player.bPrivate
+            player.bRivalsMatchHistoryVisible = fresh_player.bRivalsMatchHistoryVisible if fresh_player.bRivalsMatchHistoryVisible is not None else player.bRivalsMatchHistoryVisible
+
+            #player.bRivalsMatchHistory = fresh_player.bRivalsMatchHistory if fresh_player.bRivalsMatchHistory is not None else player.bRivalsMatchHistory
+
             bOldFingerprintName = player.bFingerprintName
             player.bFingerprintName = fresh_player.bFingerprintName
             player.bMatched = True
-
+            
+            
+            player.bRefreshGUI = True if not player.bDrawn else False
+            if player.bRefreshGUI and player.Team == self.EnemyTeam:
+                l.append(player)
             if "**" in old_name:
                 player.Fingerprint.save_fingerprint() if player.Fingerprint is not None else None
                 print(
@@ -2451,7 +2475,12 @@ class Match:
                 print(
                         f"\t🫆 Fingerprint saved {player.Name} "
                     )
-                
+
+        if l:
+            import tracker_trim
+            print("Fetching Data for refresh for revealed players")
+            tracker_trim.getRivalsDataFull(l, refresh=True)
+            print("")
 
         
                 

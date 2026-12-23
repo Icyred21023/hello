@@ -114,7 +114,7 @@ class HeroImager:
         self.individual_frames = bool(individual_frames)
         if not bAnimated and not individual_frames:
             self.super_frame.createSuperFrameImage(
-                img_key=image_key,x=x, y=y, anc="nw")
+                img_key=image_key,x=x, y=y, anc="nw", tags=tags)
             return
         source_frames = None
         if individual_frames:
@@ -880,7 +880,8 @@ class SuperFrame:
         font= None,
         anchor = "nw",
         x=0,
-        y=0
+        y=0,
+        tags=False,
     ):
         canvas = self.Canvas
         def anchor_to_top_left(x, y, w, h, anc="nw"):
@@ -929,6 +930,7 @@ class SuperFrame:
             fill=fill,
             font=font,
             anchor=anchor,
+            tags=tags,
         )
         # self._create_supercanvas_text(
         #     canvas,
