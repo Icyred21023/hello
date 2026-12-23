@@ -167,7 +167,7 @@ class Browser:
         self.driver = uc.Chrome(
             options=opts,
             use_subprocess=False,
-            user_multi_procs=False,
+            user_multi_procs=True,
             version_main=ver,
         )
         # Set script timeout once globally (covers all execute_async_script calls)
@@ -238,7 +238,7 @@ class Browser:
         print("⚠️ Turnstile detected, refreshing browser to verify.")
         self.driver.get("https://rivalsdata.com/player/448275725")
         self.set_captcha_window()
-        time.sleep(3)
+        time.sleep(25)
         self.set_tiny_window()
 
     def fetch_post(self, url, payload, timeout=15):

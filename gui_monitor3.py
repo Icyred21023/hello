@@ -2558,6 +2558,8 @@ class PlayerFrame:
 
             dx, dy = (0,0)
             px, py = (137, 57)
+            match.x = (x + px) - self.x
+            match.y = (y + py) - self.y
             scale_role = 0
             size = None
             h = "Unknown_small"
@@ -2568,8 +2570,8 @@ class PlayerFrame:
                 
                 hero_icon = self.superframe.createSuperFrameImage(img_key=h+"_small", x=x+px, y=y+py , anc="sw",size=size, tags=self.tag)
                 match.Hero_Icon = hero_icon
-                match.x = x+px
-                match.y = y+py
+                # match.x = x+px
+                # match.y = y+py
                 #print(f"{self.player.Name} - Creating superframe image for hero {h}")
                 if not match.bIncomplete:
                     hero_object = match.full_heroes.get(hero, None)
@@ -2702,8 +2704,8 @@ class PlayerFrame:
         new_icons = {}
         new_names = []
         size = None
-        px = match.x
-        py = match.y
+        px = self.x + match.x
+        py = self.y + match.y
         for hero in new_heroes:
             h = hero.Name
             extra = None

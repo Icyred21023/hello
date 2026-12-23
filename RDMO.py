@@ -2355,12 +2355,13 @@ class Match:
             self.path_2 = self.path.removesuffix(".json") + "_2.json"
             self.bDebug = True
         
-        if self.bDebug:
+        if not self.bDebug:
             live_match_data = helpers.load_json(self.path_2)
 
         else:
             import tracker_trim
             live_match_data, mid = tracker_trim.getLive()
+            print("Fetched live match data:", live_match_data)
 
         if note:
             print("\033[94m♻ Auto Refreshing Match\033[0m")
