@@ -1286,6 +1286,7 @@ class PlayerFrame:
     """
 
     def __init__(self, parent: SuperFrame, player: Player, x, y, len: int, teams,monitor):
+        #print(f"Initializing player frame for {player.Name} - x: {x}, y: {y}, ID: {player.Id}")
         self.x = x
         self.y = y
         self.len = len
@@ -1326,12 +1327,17 @@ class PlayerFrame:
         self._build_outer()
         #print(f"{self.player.Name}:bPrivate {self.player.bPrivate}\nbProfile {self.player.bProfile}\nbMatchHistory {self.player.bMatchHistory}\nbHeroes {self.player.bHeroes}\n")
         # All frames that have `outer` as parent:
+        
         self._build_name_bar()
+        
         self._build_overview_new()
 
+        
         self._build_heroes_new()
         if not self.player.bMatchHistory and self.player.bRoles:
+            
             self._build_role_usage()
+       
         self._build_match_history()
         # canvas = self.superframe.Canvas
 
@@ -3171,15 +3177,28 @@ class App:
     # Page Switching Helpers
     # =========================
     def clear_page(self):
+        self.PlayerFrames.clear()
+        self.super_frame = None
+
         if self.page is not None:
             self.page.destroy()
             self.page = None
 
     def show_launcher_page(self):
         # Remove hotkeys registered by other pages if needed
+        if self.match is not None:
+            self.match.on_refresh = None
+
+            timer = getattr(self.match, "refresh_timer", None)
+            if timer is not None:
+                timer.cancel()
+
+            self.match = None
         self.unregister_hotkeys()
         self.cancel_all_afters()
         self.clear_page()
+        
+
         self.page = tk.Frame(self.root, bg="#151426")
         self.page.pack()
 

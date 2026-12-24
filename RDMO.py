@@ -1526,6 +1526,7 @@ class Player:
         self.Rank = rank_lv
         self.bCached = False
         if "**" in self.Name:
+            
             if not bRefresh and not self.bSameTeam:
                 match = CachedTeams.find_player(self)
                 if match:
@@ -2348,16 +2349,17 @@ class Match:
     
     def refresh_live_match(self, path=None, note=None):
         #self.bDebug = True
-        
+        en_team = None
         if note is None:
             self.path = path if path else None
         if self.path:
+            print("Using path:", self.path)
             self.path_2 = self.path.removesuffix(".json") + "_2.json"
             self.bDebug = True
         
-        if not self.bDebug:
+        if self.bDebug and config.debug_mode:
             live_match_data = helpers.load_json(self.path_2)
-
+            en_team = self.EnemyTeam
         else:
             import tracker_trim
             live_match_data, mid = tracker_trim.getLive()
@@ -2384,8 +2386,8 @@ class Match:
                 lambda: self.refresh_live_match(note="Scheduled retry")
             )
             return
-            
-        self.RefreshMatch = Match(live_match_data, bRefresh = True)
+             
+        self.RefreshMatch = Match(live_match_data, enemy_team=en_team, bRefresh = True)
         
         
 
@@ -2394,7 +2396,7 @@ class Match:
         
         
         if self.path and self.path_2:
-            if not self.bDebug:
+            if en_team is None:
                 helpers.save_json(self.path_2, live_match_data) if not self.bDebug and self.path_2 else None
 
             
@@ -2431,7 +2433,9 @@ class Match:
                 continue
             player = players_dict[str(i)]
             fresh_player = fresh_dict[str(i)]
-            if [player.Icon, player.Rank, player.TeamId, player.Team, player.Wins, player.Losses] != [fresh_player.Icon, fresh_player.Rank, fresh_player.TeamId, fresh_player.Team, fresh_player.Wins, fresh_player.Losses]:
+            if player.Name == fresh_player.Name:
+                pass
+            elif [player.Icon, player.Rank, player.TeamId, player.Team, player.Wins, player.Losses] != [fresh_player.Icon, fresh_player.Rank, fresh_player.TeamId, fresh_player.Team, fresh_player.Wins, fresh_player.Losses]:
                 print(f"{i}) 🚨 \033[91mPlayer {player.Name} failed refresh player validation with {fresh_player.Name}. Skipping\033[0m")
                 continue
             print(f"{i} ✅ \033[92mPlayer {player.Name} passed refresh player validation: 🔄 {fresh_player.Name}.\033[0m")

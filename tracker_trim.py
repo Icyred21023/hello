@@ -7,7 +7,19 @@ Key optimizations over tracker_trim_og:
   - Block images/CSS/fonts during init page load
   - Script timeout set once, JS fetch scripts pre-compiled as constants
   - Dead code stripped, season JS URL discovered dynamically
+
+PATCHED (2026-12-23):
+  - FIX: Images not loading — profile had stale managed_default_content_settings.images=2
+    persisted from when the experimental option was active. Now explicitly resets it to 0 (allow).
+  - FIX: Turnstile 10s delay — window positioned offscreen at (-2400,-2400) caused Chrome
+    to throttle JS execution. Turnstile's proof-of-work runs at reduced priority when
+    offscreen. Now uses a small visible window at screen edge during Turnstile solve,
+    and minimized (not offscreen) otherwise.
 """
+import msvcrt
+
+from selenium.webdriver.common.desired_capabilities import DesiredCapabilities
+
 import config
 if not config.mobile_mode:
     import undetected_chromedriver as uc
@@ -15,6 +27,8 @@ if not config.mobile_mode:
     from selenium.webdriver.support import expected_conditions as EC
     from selenium.webdriver.common.by import By
 import time, json, os, re
+import ctypes
+import ctypes.wintypes
 
 if not config.mobile_mode:
     import psutil
@@ -126,6 +140,141 @@ def _get_browser_version(path, default=147):
 
 
 # ---------------------------------------------------------------------------
+# PATCH: Fix stale image-blocking prefs in the persistent profile
+# ---------------------------------------------------------------------------
+def _fix_profile_prefs(profile_path):
+    """
+    Remove stale managed_default_content_settings that were persisted from
+    a previous run where images/CSS/fonts were blocked. This fixes the
+    'images not loading' bug.
+    """
+    prefs_path = os.path.join(profile_path, "Default", "Preferences")
+    if not os.path.exists(prefs_path):
+        return
+    try:
+        with open(prefs_path, "r", encoding="utf-8") as f:
+            prefs = json.load(f)
+
+        changed = False
+        managed = prefs.get("profile", {}).get("managed_default_content_settings", {})
+        # Reset images=2 (block) → 0 (default/allow)
+        if managed.get("images") == 2:
+            managed["images"] = 0
+            changed = True
+        # Also reset fonts and stylesheets if they were blocked
+        if managed.get("fonts") == 2:
+            managed["fonts"] = 0
+            changed = True
+        if managed.get("stylesheets") == 2:
+            managed["stylesheets"] = 0
+            changed = True
+
+        if changed:
+            print("🔧 Fixed stale profile prefs: re-enabled images/fonts/CSS")
+            with open(prefs_path, "w", encoding="utf-8") as f:
+                json.dump(prefs, f)
+    except Exception as e:
+        print(f"⚠️ Could not fix profile prefs: {e}")
+
+
+# ---------------------------------------------------------------------------
+# Win32: Show/move/minimize Chrome window WITHOUT stealing focus
+# ---------------------------------------------------------------------------
+user32 = ctypes.windll.user32
+
+# ShowWindow constants
+SW_MINIMIZE = 6
+SW_SHOWNOACTIVATE = 4       # show at current size/pos, don't activate
+SW_SHOWMINNOACTIVE = 7      # minimize without activating
+
+# SetWindowPos constants
+SWP_NOACTIVATE = 0x0010
+SWP_NOZORDER = 0x0004
+SWP_SHOWWINDOW = 0x0040
+HWND_BOTTOM = ctypes.wintypes.HWND(1)  # place behind other windows
+
+# For EnumWindows callback
+_EnumWindowsProc = ctypes.WINFUNCTYPE(ctypes.wintypes.BOOL, ctypes.wintypes.HWND, ctypes.wintypes.LPARAM)
+
+
+def _find_chrome_hwnd(driver):
+    """Find the main Chrome window HWND for this Selenium session."""
+    # Strategy: match by window title — Selenium's current page title will be in the Chrome title bar
+    try:
+        target_pid = driver.service.process.pid if hasattr(driver, 'service') else None
+    except Exception:
+        target_pid = None
+
+    results = []
+
+    def _enum_cb(hwnd, _):
+        if not user32.IsWindowVisible(hwnd):
+            return True
+        length = user32.GetWindowTextLengthW(hwnd)
+        if length == 0:
+            return True
+        buf = ctypes.create_unicode_buffer(length + 1)
+        user32.GetWindowTextW(hwnd, buf, length + 1)
+        title = buf.value
+        # Chrome windows have the page title + " - Google Chrome" or " - Brave"
+        if "- Google Chrome" in title or "- Brave" in title or "- Chromium" in title:
+            results.append(hwnd)
+        return True
+
+    cb = _EnumWindowsProc(_enum_cb)  # prevent GC during EnumWindows
+    user32.EnumWindows(cb, 0)
+
+    # If multiple Chrome windows, try to match by PID via GetWindowThreadProcessId
+    if len(results) > 1 and target_pid:
+        pid = ctypes.wintypes.DWORD()
+        for hwnd in results:
+            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            if pid.value == target_pid:
+                return hwnd
+        # PID match might not work (chromedriver spawns child processes),
+        # walk all chrome PIDs' parent chain
+        try:
+            driver_pid_children = {
+                p.pid for p in psutil.Process(target_pid).children(recursive=True)
+            }
+            for hwnd in results:
+                user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+                if pid.value in driver_pid_children:
+                    return hwnd
+        except Exception:
+            pass
+
+    return results[0] if results else None
+
+
+def _show_window_no_focus(hwnd, x, y, w, h):
+    """
+    Move & resize a window WITHOUT activating it or stealing focus.
+    Uses SetWindowPos with SWP_NOACTIVATE — the game keeps input focus.
+    """
+    if not hwnd:
+        return False
+    # If currently minimized, restore it without activating
+    if user32.IsIconic(hwnd):
+        user32.ShowWindow(hwnd, SW_SHOWNOACTIVATE)
+    # Move + resize without activation, place at bottom of Z-order
+    user32.SetWindowPos(
+        hwnd, HWND_BOTTOM,
+        x, y, w, h,
+        SWP_NOACTIVATE | SWP_SHOWWINDOW
+    )
+    return True
+
+
+def _minimize_no_focus(hwnd):
+    """Minimize a window without activating it."""
+    if not hwnd:
+        return False
+    user32.ShowWindow(hwnd, SW_SHOWMINNOACTIVE)
+    return True
+
+
+# ---------------------------------------------------------------------------
 # Browser class — optimized init and fetch methods
 # ---------------------------------------------------------------------------
 class Browser:
@@ -149,31 +298,51 @@ class Browser:
             opts.binary_location = browser_exe
 
         profile_path = os.path.join(os.environ["TEMP"], "selenium_admin_profile")
+
+        # PATCH: Fix stale image-blocking prefs before launching
+        _fix_profile_prefs(profile_path)
+
         opts.add_argument(f"--user-data-dir={profile_path}")
-        opts.add_argument("--disable-gpu")
-        opts.add_argument("--start-minimized")
-        opts.add_argument("--no-sandbox")
-        opts.add_argument("--disable-dev-shm-usage")
-        opts.add_argument("--disable-blink-features=AutomationControlled")
+
+
+        #opts.add_argument("--no-sandbox")
+        #opts.add_argument("--disable-dev-shm-usage")
+        #opts.add_argument("--disable-blink-features=AutomationControlled")
         opts.add_argument("--no-default-browser-check")
         opts.add_argument("--no-first-run")
-        # Block images/CSS/fonts during page loads — only need HTML+JS for CF challenge
+
+        # PATCH: Explicitly allow images (overrides any stale profile prefs)
         opts.add_experimental_option("prefs", {
-            "profile.managed_default_content_settings.images": 2,
-            "profile.managed_default_content_settings.stylesheets": 2,
-            "profile.managed_default_content_settings.fonts": 2,
+            "profile.managed_default_content_settings.images": 0,
+            "profile.managed_default_content_settings.fonts": 0,
+            "profile.managed_default_content_settings.stylesheets": 0,
         })
 
+        opts.page_load_strategy = "eager"
+        self.caps = DesiredCapabilities.CHROME.copy()
+        self.caps["pageLoadStrategy"] = "eager"
+        print(f"Launching browser with version {ver}")
         self.driver = uc.Chrome(
             options=opts,
             use_subprocess=False,
-            user_multi_procs=True,
+            user_multi_procs=False,
+
             version_main=ver,
         )
+
         # Set script timeout once globally (covers all execute_async_script calls)
-        self.driver.set_script_timeout(15)
-        self.driver.set_window_size(1, 1)
-        self.driver.set_window_position(2559, 1439)
+        self.driver.set_script_timeout(10)
+        self.driver.set_window_size(1280, 800)
+
+        # PATCH: Cache the Chrome HWND for no-focus window management
+        time.sleep(0.5)  # brief pause for window to initialize
+        self._hwnd = _find_chrome_hwnd(self.driver)
+        if self._hwnd:
+            print(f"🔧 Found Chrome HWND: {self._hwnd} — will manage window without stealing focus")
+            _minimize_no_focus(self._hwnd)
+        else:
+            print("⚠️ Could not find Chrome HWND — falling back to Selenium window management")
+            self.driver.minimize_window()
 
     def wait_for_captcha(self, timeout=60):
         try:
@@ -188,12 +357,26 @@ class Browser:
         kill_brave_selenium_instances() if self.bBraveBrowser else kill_selenium_chrome()
 
     def set_captcha_window(self):
-        self.driver.set_window_size(1200, 900)
-        self.driver.set_window_position(100, 100)
+        """
+        PATCH: Show Chrome on-screen for Turnstile PoW WITHOUT stealing focus.
+        Uses Win32 SetWindowPos with SWP_NOACTIVATE — the game keeps input focus.
+        Window appears at bottom-right, behind other windows, un-throttled.
+        """
+        if self._hwnd and _show_window_no_focus(self._hwnd, 1100, 450, 800, 600):
+            return
+        # Fallback: Selenium API (will steal focus)
+        self.driver.set_window_size(800, 600)
+        self.driver.set_window_position(1100, 450)
 
     def set_tiny_window(self):
-        self.driver.set_window_size(1, 1)
-        self.driver.set_window_position(2559, 1439)
+        """
+        PATCH: Minimize Chrome without activating it or stealing focus.
+        Uses Win32 SW_SHOWMINNOACTIVE.
+        """
+        if self._hwnd and _minimize_no_focus(self._hwnd):
+            return
+        # Fallback
+        self.driver.minimize_window()
 
     def get_driver(self):
         return self.driver
@@ -232,41 +415,69 @@ class Browser:
         return pre
 
     # ------ Core fetch methods using pre-compiled JS ------
+    def _handle_turnstile(self, wait=20):
+        from turnstile_wait import wait_after_navigation
+        # PATCH: Bring window on-screen BEFORE navigation so Turnstile PoW
+        # runs at full CPU priority from the start
+        self.set_captcha_window()
+        self.driver.get("https://rivalsdata.com/player/448275725")
+        print(f"⚠️ Turnstile detected, refreshing browser to verify.")
+        result = wait_after_navigation(self.driver, timeout=20)
+        print(f"Turnstile handling result: {result.passed}, {result.elapsed:.1f}s, {result.method}")
+        # PATCH: Brief pause after solve to let cf_clearance cookie propagate
+        # to the API domain before retrying requests. Without this, the first
+        # retry often hits 403 again because the cookie hasn't been seen yet.
+        if result.passed:
+            time.sleep(0.5)
+        self.set_tiny_window()
+        return result.passed
 
-    def _handle_turnstile(self):
+
+
+
+    def _handle_turnstile2(self, wait=20):
         """Navigate to trigger turnstile solve in-browser, return True on success."""
-        print("⚠️ Turnstile detected, refreshing browser to verify.")
+        print(f"⚠️ Turnstile detected, refreshing browser to verify. Waiting for {wait} seconds.")
         self.driver.get("https://rivalsdata.com/player/448275725")
         self.set_captcha_window()
-        time.sleep(25)
+        deadline = time.monotonic() + wait
+
+        while time.monotonic() < deadline:
+            if msvcrt.kbhit() and msvcrt.getwch() == "\r":
+                break
+            time.sleep(0.05)
+
         self.set_tiny_window()
 
     def fetch_post(self, url, payload, timeout=15):
-        result = self.driver.execute_async_script(_JS_POST, url, payload)
+        # PATCH: Clean retry loop — solve turnstile once, then retry.
+        # Only re-solve if the retry also fails (max 3 attempts total).
+        for attempt in range(3):
+            result = self.driver.execute_async_script(_JS_POST, url, payload)
 
-        if result.get("error"):
-            raise RuntimeError(f"Browser fetch failed: {result['error']}")
+            if result.get("error"):
+                raise RuntimeError(f"Browser fetch failed: {result['error']}")
 
-        if not result.get("ok"):
+            if result.get("ok"):
+                break
+
             status = result.get("status")
             text = result.get("text", "")
 
             if status == 403 and "turnstile required" in text.lower():
-                self._handle_turnstile()
-                # Retry once
-                result = self.driver.execute_async_script(_JS_POST, url, payload)
-                if result.get("error"):
-                    raise RuntimeError(f"Browser fetch failed: {result['error']}")
-                if not result.get("ok"):
-                    if result.get("status") == 403 and "turnstile required" in result.get("text", "").lower():
-                        return None
-                try:
-                    return json.loads(result["text"])
-                except json.JSONDecodeError as exc:
-                    raise RuntimeError(
-                        f"Response was not valid JSON.\n"
-                        f"Body: {result.get('text', '')[:500]}"
-                    ) from exc
+                if attempt == 2:
+                    print("Turnstile required after 3 attempts, giving up.")
+                    return None
+                passed = self._handle_turnstile()
+                if not passed:
+                    print("Turnstile solve failed, giving up.")
+                    return None
+                # Loop back to retry the fetch — _handle_turnstile already
+                # waited for cookie propagation, so no extra sleep needed
+                continue
+            else:
+                # Non-turnstile error, don't retry
+                break
 
         try:
             return json.loads(result["text"])
@@ -296,21 +507,55 @@ class Browser:
                 except (json.JSONDecodeError, KeyError):
                     parsed.append(None)
 
-        # If any request hit turnstile, solve and retry ALL failed ones
+        # PATCH: Solve turnstile once, retry failed requests. Only re-solve
+        # if the retry batch still gets blocked (max 2 solve attempts).
         if turnstile_hit:
-            self._handle_turnstile()
-            retry_indices = [i for i, p in enumerate(parsed) if p is None]
-            if retry_indices:
-                retry_requests = [requests_list[i] for i in retry_indices]
-                retry_results = self.driver.execute_async_script(_JS_BATCH_POST, retry_requests)
-                for idx, r in zip(retry_indices, retry_results):
+            pending = [i for i, value in enumerate(parsed) if value is None]
+
+            for solve_attempt in range(2):
+                passed = self._handle_turnstile()
+                if not passed:
+                    print("Turnstile solve failed, returning partial results.")
+                    break
+
+                # _handle_turnstile already waited 0.5s for cookie propagation
+                batch = [requests_list[i] for i in pending]
+                responses = self.driver.execute_async_script(_JS_BATCH_POST, batch)
+
+                still_blocked = []
+                for idx, r in zip(pending, responses):
+                    text = r.get("text") or ""
+
                     if r.get("ok"):
                         try:
-                            parsed[idx] = json.loads(r["text"])
-                        except (json.JSONDecodeError, KeyError):
+                            parsed[idx] = json.loads(text)
+                        except json.JSONDecodeError:
                             pass
+                    elif r.get("status") == 403 and "turnstile required" in text.lower():
+                        still_blocked.append(idx)
+
+                if not still_blocked:
+                    break
+
+                pending = still_blocked
+                print(f"Still blocked after solve attempt {solve_attempt + 1}: indices {still_blocked}")
 
         return parsed
+        # if turnstile_hit:
+        #     self._handle_turnstile()
+        #     retry_indices = [i for i, p in enumerate(parsed) if p is None]
+        #     if retry_indices:
+        #         retry_requests = [requests_list[i] for i in retry_indices]
+        #         retry_results = self.driver.execute_async_script(_JS_BATCH_POST, retry_requests)
+        #         for idx, r in zip(retry_indices, retry_results):
+        #             if r.get("ok"):
+
+        #                 try:
+        #                     parsed[idx] = json.loads(r["text"])
+        #                 except (json.JSONDecodeError, KeyError):
+        #                     pass
+
+        # return parsed
 
     def fetch_get(self, url, timeout=10):
         result = self.driver.execute_async_script(_JS_GET, url)
@@ -421,11 +666,12 @@ def BROWSER_check_init():
 def _ensure_site_ready(b, driver, bGetSite):
     """Navigate to rivalsdata.com and clear CF challenge if needed."""
     if bGetSite:
+        # PATCH: Bring window on-screen for initial Turnstile solve
+        b.set_captcha_window()
         driver.get("https://rivalsdata.com")
         if driver.title == "Just a moment...":
-            b.set_captcha_window()
             b.wait_for_captcha()
-            b.set_tiny_window()
+        b.set_tiny_window()
 
 
 # ---------------------------------------------------------------------------
@@ -520,26 +766,28 @@ def getRivalsDataTeammates(player: Player, season=config.season):
 def getLive():
     global BROWSER
     if BROWSER is None:
-            
+
         BROWSER = Browser()
         b  = BROWSER
         driver = b.driver
+        # PATCH: On-screen for initial Turnstile
+        b.set_captcha_window()
         driver.get(f"https://rivalsdata.com")
         if driver.title == "Just a moment...":
-            b.set_captcha_window()
             b.wait_for_captcha()
-            b.set_tiny_window()
+        b.set_tiny_window()
     elif BROWSER.driver is None:
         BROWSER = Browser()
         b  = BROWSER
         driver = b.driver
+        # PATCH: On-screen for initial Turnstile
+        b.set_captcha_window()
         driver.get(f"https://rivalsdata.com")
         if driver.title == "Just a moment...":
-            b.set_captcha_window()
             b.wait_for_captcha()
-            b.set_tiny_window()
+        b.set_tiny_window()
 
-        
+
     b = BROWSER
     driver = b.driver
 
@@ -591,11 +839,12 @@ def getFullMatchRivalsData(mid):
     if BROWSER is None or BROWSER.driver is None:
         BROWSER = Browser()
         b = BROWSER
+        # PATCH: On-screen for initial Turnstile
+        b.set_captcha_window()
         b.driver.get("https://rivalsdata.com")
         if b.driver.title == "Just a moment...":
-            b.set_captcha_window()
             b.wait_for_captcha()
-            b.set_tiny_window()
+        b.set_tiny_window()
     b = BROWSER
     url, pay = build_rivalsdata_url_payload(mid=mid, kind="match_full")
     data = b.fetch_post(url, pay)
@@ -731,6 +980,7 @@ def getRivalsDataFull(match: Match | list, refresh=False):
     global BROWSER
     b, bGetSite = BROWSER_check_init()
     driver = b.driver
+    print(driver.capabilities.get("pageLoadStrategy"))
     _ensure_site_ready(b, driver, bGetSite)
 
     players = match.players if not refresh else match
